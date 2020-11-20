@@ -1,4 +1,4 @@
-const charming = require("charming");
+import charming from "./charming";
 body = document.getElementsByTagName("body");
 charming(body);
 var cssId = "myCss";
