@@ -1,6 +1,3 @@
-import charming from "./charming";
-body = document.getElementsByTagName("body");
-charming(body);
 var cssId = "myCss";
 if (!document.getElementById(cssId)) {
   var head = document.getElementsByTagName("head")[0];
@@ -26,7 +23,7 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
   }
 });
 
-document.onmousemove = function () {
+/*document.onmousemove = function () {
   var x = window.event.clientX;
   var y = window.event.clientY;
   element = document.elementFromPoint(x, y);
@@ -38,7 +35,7 @@ document.onmousemove = function () {
     console.log(element.textContent);
   }
 };
-
+*/
 textboxquery = (function (array, glue) {
   return array.join(glue + ",") + glue;
 })(
@@ -109,3 +106,61 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     sendResponse({ code: `200` });
   }
 });
+
+charming = function (
+  element,
+  {
+    tagName = "span",
+    split,
+    setClassName = function (index) {
+      return "char" + index;
+    },
+  } = {}
+) {
+  element.normalize();
+  let index = 1;
+  function inject(element) {
+    const parentNode = element.parentNode;
+    const nodeValue = element.nodeValue;
+    const array = split ? split(nodeValue) : nodeValue.split("");
+    array.forEach(function (string) {
+      const node = document.createElement(tagName);
+      const className = setClassName(index++, string);
+      if (className) {
+        node.className = className;
+      }
+      node.appendChild(document.createTextNode(string));
+      node.setAttribute("aria-hidden", "true");
+      parentNode.insertBefore(node, element);
+    });
+    if (nodeValue.trim() !== "") {
+      parentNode.setAttribute("aria-label", nodeValue);
+    }
+    parentNode.removeChild(element);
+  }
+  (function traverse(element) {
+    // `element` is itself a text node
+    if (element.nodeType === 3) {
+      return inject(element);
+    }
+    // `element` has a single child text node
+    const childNodes = Array.prototype.slice.call(element.childNodes); // static array of nodes
+    const length = childNodes.length;
+    if (length === 1 && childNodes[0].nodeType === 3) {
+      return inject(childNodes[0]);
+    }
+    // `element` has more than one child node
+    childNodes.forEach(function (childNode) {
+      traverse(childNode);
+    });
+  })(element);
+};
+
+element = document.querySelector("body");
+charming(element, {
+  split: function (delimiter) {
+    //the delimiter here is the space character
+    return delimiter.split(" ");
+  },
+});
+console.log(document.getElementsByClassName("char1"));
