@@ -23,20 +23,7 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
   }
 });
 
-/*document.onmousemove = function () {
-  var x = window.event.clientX;
-  var y = window.event.clientY;
-  element = document.elementFromPoint(x, y);
-  console.log(document.elementFromPoint(x, y));
-  if ((element != null) & (element.hidden != true)) {
-    oldcolor = document.elementFromPoint(x, y).style.backgroundColor;
-    document.elementFromPoint(x, y).textContent.style.backgroundColor =
-      "yellow";
-    console.log(element.textContent);
-  }
-};
-*/
-textboxquery = (function (array, glue) {
+/*tboxquery = (function (array, glue) {
   return array.join(glue + ",") + glue;
 })(
   [
@@ -53,9 +40,10 @@ textboxquery = (function (array, glue) {
     ':not([style*="display:none"]):not([style*="visibility:hidden"]):not([style*="display: none"]):not([style*="visibility: hidden"])' +
     ":not([done-spellcheckautocompleteenabler])"
 );
-var textboxs = document.querySelectorAll(textboxquery);
-textboxsarray = Array.prototype.slice.call(textboxs);
-console.log(textboxs);
+*/
+//var textboxs = document.querySelectorAll(textboxquery);
+//textboxsarray = Array.prototype.slice.call(textboxs);
+//console.log(textboxs);
 recognition.onspeechend = function () {
   // when user is done speaking
   recognition.stop();
@@ -75,7 +63,7 @@ recognition.onresult = function (event) {
     }
   );
 };
-window.addEventListener(
+/*window.addEventListener(
   "focus",
   function () {
     console.log("focused: ", document.activeElement);
@@ -93,6 +81,7 @@ window.addEventListener(
   },
   true
 );
+*/
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.contextMenu == "contextMenu-tts") {
     selection = window.getSelection();
@@ -155,12 +144,19 @@ charming = function (
     });
   })(element);
 };
-
-element = document.querySelector("body");
-charming(element, {
-  split: function (delimiter) {
-    //the delimiter here is the space character
-    return delimiter.split(" ");
-  },
+chrome.runtime.sendMessage({ wh: "status" }, function (response) {
+  whstatus = response.data.wh;
+  console.log(whstatus);
+  if (whstatus == true) {
+    console.log("word higlighting on");
+    element = document.querySelector("body");
+    charming(element, {
+      split: function (string) {
+        return string.split(/(\s+)/);
+      },
+      setClassName: function (index) {
+        return `wordHighlight`;
+      },
+    });
+  }
 });
-console.log(document.getElementsByClassName("char1"));

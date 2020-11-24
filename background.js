@@ -53,13 +53,27 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   return true;
 });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.wh == "status")
+    chrome.storage.sync.get(["wh"], function (result) {
+      sendResponse({ data: result });
+    });
+  return true;
+});
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.df != "status")
     chrome.storage.sync.set({ df: request.df }, function (result) {
       sendResponse({ data: result });
     });
   return true;
 });
-
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.wh != "status")
+    chrome.storage.sync.set({ wh: request.wh }, function (result) {
+      sendResponse({ data: result });
+    });
+  return true;
+});
 chrome.runtime.onInstalled.addListener(function (details) {
   chrome.storage.sync.set({ df: "false" });
+  chrome.storage.sync.set({ wh: "false" });
 });

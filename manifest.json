@@ -36,7 +36,8 @@
     {
       "matches": ["<all_urls>"],
       "run_at": "document_idle",
-      "js": ["contentScript.js"]
+      "js": ["contentScript.js"],
+      "css": ["contentScript.css"]
     }
   ],
   "manifest_version": 2
