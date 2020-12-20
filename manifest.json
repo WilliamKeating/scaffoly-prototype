@@ -11,7 +11,8 @@
     "contextMenus",
     "ttsEngine",
     "clipboardWrite",
-    "clipboardRead"
+    "clipboardRead",
+    "identity"
   ],
   "background": {
     "scripts": ["background.js"],
