@@ -1,3 +1,17 @@
+var config = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
+  measurementId: "",
+};
+firebase.initializeApp(config);
+chrome.identity.getAuthToken({ interactive: true }, function (token) {
+  var credential = firebase.auth.GoogleAuthProvider.credential(null, token);
+  firebase.auth().signInWithCredential(credential);
+});
 
 chrome.contextMenus.create({
   id: "contextMenu-tts",

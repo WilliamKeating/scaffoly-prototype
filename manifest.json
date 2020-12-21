@@ -3,6 +3,7 @@
   "options_page": "options.html",
   "version": "1.0",
   "description": "Build an Extension!",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4NTc6CXHfPpo3jwlTrjLZObBmZ4HAovRsH8LhFvuWpCXr6h/zfwSI0A0ej2g0i1oqAd4sa0Me+aXFwTr/ck4gYeAElg2dLpkKH+kaRB0ohNH37UoGyJQn1Zpfb8SJ8ytHfvg2TAVX74yLJPMqF2yhu4vYqJ1AAaGRS/5DMxq+48ugCsTh9yZtUISGMkLHvl5dyrxKCLAar9wVb8rtxE20OM/xYkWO9v3SE1YGbIIodqdfZP4dg6YwCa51+jclohzUbyV99qeebDgSU5c011GK0U4anUXoyAu4qt4ZXMqfF8bxGrMbDbKgAHSZ7KZtWBJuqyrm2SmToNPUJplVCx9YwIDAQAB",
   "permissions": [
     "storage",
     "declarativeContent",
@@ -15,8 +16,7 @@
     "identity"
   ],
   "background": {
-    "scripts": ["background.js"],
-    "persistent": false
+    "page": "background.html"
   },
   "browser_action": {
     "default_popup": "popup.html",
@@ -32,6 +32,14 @@
     "32": "images/get_started32.png",
     "48": "images/get_started48.png",
     "128": "images/get_started128.png"
+  },
+  "content_security_policy": "script-src 'self' https://www.gstatic.com/ https://*.firebaseio.com https://www.googleapis.com; object-src 'self'",
+  "oauth2": {
+    "client_id": "",
+    "scopes": [
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile"
+    ]
   },
   "content_scripts": [
     {
