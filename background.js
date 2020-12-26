@@ -8,6 +8,7 @@ var config = {
   measurementId: "",
 };
 firebase.initializeApp(config);
+firebase.analytics();
 chrome.identity.getAuthToken({ interactive: true }, function (token) {
   var credential = firebase.auth.GoogleAuthProvider.credential(null, token);
   firebase.auth().signInWithCredential(credential);

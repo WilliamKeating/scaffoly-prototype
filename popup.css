@@ -1,5 +1,10 @@
 #title {
   color: #05386b;
+  margin-top: 5px;
+}
+#profilepicture {
+  margin-top: 15px;
+  display: block;
 }
 body {
   background-color: #5cdb95;
