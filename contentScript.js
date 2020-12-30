@@ -16,10 +16,9 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
   dfstatus = response.data.df;
   console.log(dfstatus);
   if (dfstatus == true) {
-    document.getElementsByTagName("BODY")[0].style.fontFamily =
-      "OpenDyslexicRegular";
-    document.getElementsByTagName("BODY")[0].style.fontweight = "normal";
-    document.getElementsByTagName("BODY")[0].style.fontstyle = "normal";
+    var sheet = document.createElement("style");
+    sheet.innerHTML = "html *{font-family: OpenDyslexicRegular !important;}";
+    document.body.appendChild(sheet);
   }
 });
 
