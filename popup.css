@@ -13,10 +13,12 @@ body {
 .button {
   background-color: #8ee4af;
   color: #edf5e1;
-  display: block;
-  padding: 5px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   border: none;
+  padding: 0px;
+  line-height: 17.5px;
 }
 label {
   color: #edf5e1;

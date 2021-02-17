@@ -43,6 +43,7 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
 //var textboxs = document.querySelectorAll(textboxquery);
 //textboxsarray = Array.prototype.slice.call(textboxs);
 //console.log(textboxs);
+
 recognition.onspeechend = function () {
   // when user is done speaking
   recognition.stop();
@@ -93,6 +94,26 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     utter = new window.SpeechSynthesisUtterance(`${selection}`);
     window.speechSynthesis.speak(utter);
     sendResponse({ code: `200` });
+    // sends message to reset the buttons when tts ends
+    utter.onend = function () {
+      chrome.runtime.sendMessage({ tts: "end" }, function (response) {});
+    };
+  }
+  if (request.contextMenu == "contextMenu-tts_pause") {
+    console.log("pause");
+    window.speechSynthesis.pause(utter);
+  }
+  if (request.contextMenu == "contextMenu-tts_resume") {
+    window.speechSynthesis.resume(utter);
+  }
+  if (request.contextMenu == "contextMenu-tts_cancel") {
+    window.speechSynthesis.cancel(utter);
+  }
+  if (request.contextMenu == "contextMenu-tts_status") {
+    pending = window.speechSynthesis.pending;
+    speaking = window.speechSynthesis.speaking;
+    paused = window.speechSynthesis.paused;
+    sendResponse({ pending: pending, speaking: speaking, paused: paused });
   }
   if (request.contextMenu == "contextMenu-stt") {
     recognition.start();
@@ -100,6 +121,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   }
 });
 
+// Soulution to messed up formating: use html element that does nothing so that i can add a class to each word. elemnt can not block css styles from parent div. or find a way to have new span inherent css of parent div.
 charming = function (
   element,
   {
