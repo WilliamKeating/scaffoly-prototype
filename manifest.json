@@ -2,7 +2,7 @@
   "name": "Dyslexia.ml",
   "options_page": "options.html",
   "version": "1.0",
-  "description": "Build an Extension!",
+  "description": "Insert description",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4NTc6CXHfPpo3jwlTrjLZObBmZ4HAovRsH8LhFvuWpCXr6h/zfwSI0A0ej2g0i1oqAd4sa0Me+aXFwTr/ck4gYeAElg2dLpkKH+kaRB0ohNH37UoGyJQn1Zpfb8SJ8ytHfvg2TAVX74yLJPMqF2yhu4vYqJ1AAaGRS/5DMxq+48ugCsTh9yZtUISGMkLHvl5dyrxKCLAar9wVb8rtxE20OM/xYkWO9v3SE1YGbIIodqdfZP4dg6YwCa51+jclohzUbyV99qeebDgSU5c011GK0U4anUXoyAu4qt4ZXMqfF8bxGrMbDbKgAHSZ7KZtWBJuqyrm2SmToNPUJplVCx9YwIDAQAB",
   "permissions": [
     "storage",
@@ -13,7 +13,12 @@
     "ttsEngine",
     "clipboardWrite",
     "clipboardRead",
-    "identity"
+    "identity",
+    "web_accessible_resources"
+  ],
+  "web_accessible_resources": [
+    "images/microphoneActive.svg",
+    "images/microphone.svg"
   ],
   "background": {
     "page": "background.html"
