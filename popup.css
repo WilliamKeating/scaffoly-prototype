@@ -6,8 +6,11 @@
   margin-top: 15px;
   display: block;
 }
+#header {
+  background-color: #231f20;
+}
 body {
-  background-color: #5cdb95;
+  background-color: #ffffff;
   min-width: 400px;
 }
 .button {
@@ -21,7 +24,7 @@ body {
   line-height: 17.5px;
 }
 label {
-  color: #edf5e1;
+  color: #231f20;
 }
 .inline {
   display: inline-block;

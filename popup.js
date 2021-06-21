@@ -55,7 +55,8 @@ function initApp() {
         firebase.auth().signInWithCredential(credential);
       });
       document.getElementById("profilepicture").style.display = "none";
-      document.getElementById("main").innerHTML = "<h1>Plese sign in</h1>";
+      document.getElementById("main").innerHTML =
+        "<h1>Please sign in using the google popup window</h1>";
       document.getElementById("quickstart-button").textContent =
         "Sign-in with Google";
       document.getElementById("quickstart-sign-in-status").textContent =
@@ -163,11 +164,8 @@ function tts_button(element) {
       "<label class='inline ml-3'>Read highlighted text out loud</label> <button class='inline float-right mr-3 button' id='tts'><svg xmlns='http://www.w3.org/2000/svg' version='1.0' width='20' height='20' viewBox='0 0 75 75' > <path d='M39.389,13.769 L22.235,28.606 L6,28.606 L6,47.699 L21.989,47.699 L39.389,62.75 L39.389,13.769z'style='stroke: #111; stroke-width: 5;stroke-linejoin: round;fill: #111; ' /> <path d='M48,27.6a19.5,19.5 0 0 1 0,21.4M55.1,20.5a30,30 0 0 1 0,35.6M61.6,14a38.8,38.8 0 0 1 0,48.6'style=' fill: none; stroke: #111; stroke-width: 5; stroke-linecap: round;  '  /> </svg></button>";
     tts = document.getElementById("tts");
     tts.onclick = function () {
-      chrome.tabs.query({ currentWindow: true, active: true }, function (tabs) {
-        var activeTab = tabs[0];
-        chrome.tabs.sendMessage(activeTab.id, {
-          contextMenu: "contextMenu-tts",
-        });
+      chrome.runtime.sendMessage({
+        contextMenu: "contextMenu-tts",
       });
       document.getElementById("tts").outerHTML =
         " <button class='inline float-right mr-3 button' id='tts_cancel'><img src='images/stop.svg' height='20' width='20' /></button> <button class='inline float-right mr-3 button' id='tts_pause'><img src='images/pause.svg' height='20' width='20' /></button>";
@@ -177,11 +175,8 @@ function tts_button(element) {
   } else if (element == "tts_pause") {
     tts_pause = document.getElementById("tts_pause");
     tts_pause.onclick = function () {
-      chrome.tabs.query({ currentWindow: true, active: true }, function (tabs) {
-        var activeTab = tabs[0];
-        chrome.tabs.sendMessage(activeTab.id, {
-          contextMenu: "contextMenu-tts_pause",
-        });
+      chrome.runtime.sendMessage({
+        contextMenu: "contextMenu-tts_pause",
       });
       document.getElementById("tts_pause").outerHTML =
         " <button class='inline float-right mr-3 button' id='tts_resume'><img src='images/play.svg' height='20' width='20' /></button>";
@@ -190,11 +185,8 @@ function tts_button(element) {
   } else if (element == "tts_resume") {
     tts_resume = document.getElementById("tts_resume");
     tts_resume.onclick = function () {
-      chrome.tabs.query({ currentWindow: true, active: true }, function (tabs) {
-        var activeTab = tabs[0];
-        chrome.tabs.sendMessage(activeTab.id, {
-          contextMenu: "contextMenu-tts_resume",
-        });
+      chrome.runtime.sendMessage({
+        contextMenu: "contextMenu-tts_resume",
       });
       document.getElementById("tts_resume").outerHTML =
         "<button class='inline float-right mr-3 button' id='tts_pause'><img src='images/pause.svg' height='20' width='20' /></button>";
@@ -205,7 +197,7 @@ function tts_button(element) {
     tts_cancel.onclick = function () {
       chrome.tabs.query({ currentWindow: true, active: true }, function (tabs) {
         var activeTab = tabs[0];
-        chrome.tabs.sendMessage(activeTab.id, {
+        chrome.runtime.sendMessage({
           contextMenu: "contextMenu-tts_cancel",
         });
       });
@@ -215,25 +207,25 @@ function tts_button(element) {
 }
 
 // See if tts is running when popup is opened so the correct buttons can be displayed
-chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-  chrome.tabs.sendMessage(
-    tabs[0].id,
-    { contextMenu: "contextMenu-tts_status" },
-    function (result) {
-      paused = result.paused;
-      pending = result.pending;
-      speaking = result.speaking;
-      if (speaking == false && pending == false && paused == false) {
-        tts_button("tts");
-      }
-      if (paused == true) {
-        tts_button("resume_setup");
-      }
-      if ((speaking == true && paused == false) || pending == true) {
-        tts_button("pause_setup");
-      }
-    }
-  );
+
+chrome.runtime.sendMessage({ contextMenu: "contextMenu-tts_status" }, function (
+  result
+) {
+  paused = result.paused;
+  speaking = result.speaking;
+  console.log("paused: " + paused + " speaking: " + speaking);
+  if (speaking == false && paused == false) {
+    tts_button("tts");
+    console.log("tts");
+  }
+  if (paused == true) {
+    tts_button("resume_setup");
+    console.log("resume");
+  }
+  if (speaking == true && paused == false) {
+    tts_button("pause_setup");
+    console.log("pause");
+  }
 });
 
 // resets the buttons when tts ends
@@ -257,6 +249,7 @@ df1.onclick = function () {
   chrome.runtime.sendMessage({ df: df1.checked }, function (response) {
     console.log(response.data);
   });
+  chrome.tabs.reload();
 };
 
 wh1 = document.getElementById("wh");
@@ -264,4 +257,5 @@ wh1.onclick = function () {
   chrome.runtime.sendMessage({ wh: wh1.checked }, function (response) {
     console.log(response.data);
   });
+  chrome.tabs.reload();
 };

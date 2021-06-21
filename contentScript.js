@@ -12,16 +12,6 @@ if (!document.getElementById(cssId)) {
 var SpeechRecognition = SpeechRecognition || webkitSpeechRecognition;
 var recognition = new SpeechRecognition();
 recognition.continuous = true;
-//console.log(document.getElementsByTagName("BODY")[0].style)
-chrome.runtime.sendMessage({ df: "status" }, function (response) {
-  dfstatus = response.data.df;
-  console.log(dfstatus);
-  if (dfstatus == true) {
-    var sheet = document.createElement("style");
-    sheet.innerHTML = "html *{font-family: OpenDyslexicRegular !important;}";
-    document.body.appendChild(sheet);
-  }
-});
 recognizing = false;
 
 /*tboxquery = (function (array, glue) {
@@ -66,6 +56,7 @@ recognition.onend = function () {
 
 recognition.onerror = function (event) {
   recognizing = false;
+  alert("Speech recognition error detected: " + event.error);
 };
 
 // This runs when the speech recognition service returns result
@@ -73,11 +64,22 @@ recognition.onresult = function (event) {
   var transcript = event.results[resultnum][0].transcript;
   var confidence = event.results[resultnum][0].confidence;
   resultnum = resultnum + 1;
+  console.log(confidence);
   navigator.clipboard.readText().then(function (result) {
     console.log(navigator.clipboard.writeText(""));
     navigator.clipboard.writeText(transcript).then(
       function () {
-        document.execCommand("paste");
+        console.log(document.activeElement);
+        activeElement = document.activeElement;
+        if (
+          document.activeElement.nodeName == "TEXTAREA" ||
+          document.activeElement.nodeName == "INPUT" ||
+          document.activeElement.isContentEditable
+        ) {
+          document.execCommand("paste");
+        } else {
+          alert("Place cursor in a text field");
+        }
       },
       function () {
         console.log("clipbard error - try again");
@@ -100,7 +102,11 @@ function stt_ui() {
     document.getElementById("stt_button").remove();
   } else {
     var btn = document.createElement("button");
-    document.body.appendChild(btn);
+    if (document.getElementById("body") != null) {
+      document.getElementById("body").appendChild(btn);
+    } else {
+      document.body.appendChild(btn);
+    }
     btn.type = "button";
     btn.id = "stt_button";
     btn.style.position = "fixed";
@@ -143,42 +149,17 @@ function stt_ui() {
 );
 */
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.contextMenu == "contextMenu-tts") {
-    selection = window.getSelection();
-    selection = selection.toString();
-    if (selection == "") {
-      alert(
-        "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
-      );
-    }
-    utter = new window.SpeechSynthesisUtterance(`${selection}`);
-    window.speechSynthesis.speak(utter);
-    sendResponse({ code: `200` });
-    // sends message to reset the buttons when tts ends
-    utter.onend = function () {
-      chrome.runtime.sendMessage({ tts: "end" }, function (response) {});
-    };
-  }
-  if (request.contextMenu == "contextMenu-tts_pause") {
-    console.log("pause");
-    window.speechSynthesis.pause(utter);
-  }
-  if (request.contextMenu == "contextMenu-tts_resume") {
-    window.speechSynthesis.resume(utter);
-  }
-  if (request.contextMenu == "contextMenu-tts_cancel") {
-    window.speechSynthesis.cancel(utter);
-  }
-  if (request.contextMenu == "contextMenu-tts_status") {
-    pending = window.speechSynthesis.pending;
-    speaking = window.speechSynthesis.speaking;
-    paused = window.speechSynthesis.paused;
-    sendResponse({ pending: pending, speaking: speaking, paused: paused });
-  }
   if (request.contextMenu == "contextMenu-stt") {
     stt_ui();
-    //recognition.start();
     sendResponse({ code: `200` });
+  }
+});
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.TTS == "getSelection") {
+    selection1 = window.getSelection();
+    selection1 = selection1.toString();
+    console.log(selection1);
+    sendResponse({ selection: selection1 });
   }
 });
 
@@ -231,12 +212,42 @@ charming = function (
     });
   })(element);
 };
+
 chrome.runtime.sendMessage({ wh: "status" }, function (response) {
   whstatus = response.data.wh;
+  elements = [];
   console.log(whstatus);
   if (whstatus == true) {
     console.log("word higlighting on");
+    /*document.querySelector("body").classList.add("word_split");
+    function isHidden(el) {
+      var style = window.getComputedStyle(el);
+      return style.display === "none" || style.visibility === "hidden";
+    }
+    */
+    // get the body tag
+    // get all tags inside body
+    /*var allTags = body.getElementsByTagName("*");
+
+    //console.log(allTags);
+
+    for (var i = 0, max = allTags.length; i < max; i++) {
+      if (
+        isHidden(allTags[i]) ||
+        allTags[i].innerHTML == "" ||
+        allTags[i].innerHTML == null ||
+        allTags[i].innerHTML == undefined
+      ) {
+        //console.log(`HIDDEN ${allTags[i].outerHTML}`);
+      } else {
+        elements.push(allTags[i].outerHTML);
+      }
+    }
+    */
+    //elements.forEach((item, index) => {
+    //console.log(index);
     element = document.querySelector("body");
+    console.log(element);
     charming(element, {
       split: function (string) {
         return string.split(/(\w+)/g);
@@ -245,5 +256,31 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
         return `wordHighlight`;
       },
     });
+    /*const wordHighlightelements = document.querySelectorAll(".wordHighlight");
+    console.log(wordHighlightelements);
+    wordHighlightelements.forEach((item, index) => {
+      //console.log(index, item);
+
+      str = item;
+      console.log(str);
+
+      if (!/\S/.test(str)) {
+        console.log(
+          "string only contains whitespace (ie. spaces, tabs or line breaks)"
+        );
+        element.parentNode.removeChild(str);
+      }
+    });
+    //});
+    */
+  }
+});
+chrome.runtime.sendMessage({ df: "status" }, function (response) {
+  dfstatus = response.data.df;
+  console.log(dfstatus);
+  if (dfstatus == true) {
+    var sheet = document.createElement("style");
+    sheet.innerHTML = "html *{font-family: OpenDyslexicRegular !important;}";
+    document.body.appendChild(sheet);
   }
 });
