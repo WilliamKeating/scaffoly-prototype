@@ -20,70 +20,65 @@ chrome.contextMenus.create({
   contexts: ["all"],
 });
 speechStatus = "notSpeaking";
-/*chrome.contextMenus.onClicked.addListener(function (info, tab) {
-  if (info.menuItemId == "contextMenu-tts") {
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { contextMenu: "contextMenu-tts" },
-        function (response) {
-          console.log(response.code);
-        }
-      );
-    });
-  }
-  if (info.menuItemId == "contextMenu-tts_pause") {
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { contextMenu: "contextMenu-tts_pause" },
-        function (response) {
-          console.log(response.code);
-        }
-      );
-    });
-  }
-  if (info.menuItemId == "contextMenu-tts_resume") {
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { contextMenu: "contextMenu-tts_resume" },
-        function (response) {
-          console.log(response.code);
-        }
-      );
-    });
-  }
-  if (info.menuItemId == "contextMenu-tts_cancel") {
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { contextMenu: "contextMenu-tts_cancel" },
-        function (response) {
-          console.log(response.code);
-        }
-      );
-    });
-  }
-}); */
+console.log(speechStatus);
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   function startTTS(selection) {
-    utterance = selection;
-    console.log(utterance);
-
-    // sends message to reset the buttons when tts ends
     speechStatus = "speaking";
-    chrome.tts.speak(utterance, {
-      onEvent: function (event) {
-        console.log("Event " + event.type + " at position " + event.charIndex);
-        if (event.type == "error") {
-          console.log("Error: " + event.errorMessage);
+    utterance = selection;
+    // Break selection into sentences to avoid audio cut off glitch while maintaining flow
+    utterance = utterance.replace(/([.?!])\s*(?=[A-Z])/g, "$1|").split("|");
+    sentencechunks = [];
+    // Breaks up sentences that are still too long into chunks less than 200 char (does not break words into parts)
+    console.log(utterance);
+    utterance.forEach((utterance, index) => {
+      var len = 200;
+      var curr = len;
+      var prev = 0;
+      while (utterance[curr]) {
+        if (utterance[curr++] == " ") {
+          sentencechunks.push(utterance.substring(prev, curr));
+          prev = curr;
+          curr += len;
         }
-        if (event.type == "end") {
-          speechStatus = "notSpeaking";
-          chrome.runtime.sendMessage({ tts: "end" }, function (response) {});
-        }
-      },
+      }
+      sentencechunks.push(utterance.substr(prev));
+    });
+    console.log(sentencechunks);
+    // Breaks up words that are longer than 210 char (does not work on long numbers because they take to long to say so they need to break into chunks smaller than 210 but if we break everything to 50 char. words are cut in half that dont need to be.)
+    utterances = sentencechunks;
+    sentencechunks.forEach((sentencechunk, index) => {
+      if (sentencechunk.length > 210) {
+        sentencechunk = sentencechunk.match(/.{1,200}/g);
+        sentencechunk.forEach((sentencechunk1, index1) => {
+          utterances[index + index1] = sentencechunk1;
+        });
+      }
+    });
+    console.log(utterances);
+
+    //speak sentences in a row and set up necessary listeners for each speech instance
+    utterances.forEach((utterance, index, utterances) => {
+      chrome.tts.speak(utterance, {
+        enqueue: true, //enqueue makes sure they speak in order
+        onEvent: function (event) {
+          console.log(
+            "Event " + event.type + " at position " + event.charIndex
+          );
+          if (event.type == "error") {
+            console.log("Error: " + event.errorMessage);
+          }
+          if (event.type == "end") {
+            console.log(index == utterances.length - 1);
+            if (index == utterances.length - 1) {
+              speechStatus = "notSpeaking";
+              console.log(speechStatus);
+              chrome.runtime.sendMessage({ tts: "end" }, function (
+                response
+              ) {});
+            }
+          }
+        },
+      });
     });
   }
   if (request.contextMenu == "contextMenu-tts") {
@@ -109,12 +104,6 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
         sendResponse({ code: `200` });
       });
     });
-
-    /*utter = new window.SpeechSynthesisUtterance(`${selection}`);
-    window.speechSynthesis.speak(utter);
-    window.speechSynthesis.cancel(utter);
-    utter = new window.SpeechSynthesisUtterance(`${selection}`);
-    window.speechSynthesis.speak(utter);*/
   }
 });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
@@ -144,12 +133,6 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     } else if ((speechStatus = "pausedSpeaking")) {
       sendResponse({ speaking: false, paused: true });
     }
-
-    console.log(chrome.tts.isSpeaking());
-    /*pending = window.speechSynthesis.pending;
-    speaking = window.speechSynthesis.speaking;
-    paused = window.speechSynthesis.paused;
-    console.log(pending, speaking, paused);*/
   }
 });
 chrome.contextMenus.create({
