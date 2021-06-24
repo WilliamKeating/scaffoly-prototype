@@ -19,7 +19,8 @@
   ],
   "web_accessible_resources": [
     "images/microphoneActive.svg",
-    "images/microphone.svg"
+    "images/microphone.svg",
+    "OpenDyslexic/*"
   ],
   "background": {
     "page": "background.html"

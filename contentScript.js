@@ -275,7 +275,8 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
       link.id = cssId;
       link.rel = "stylesheet";
       link.type = "text/css";
-      link.href = "https://fontlibrary.org/face/opendyslexic";
+      link.href =
+        "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexic.css";
       link.media = "screen";
       head.appendChild(link);
     }
