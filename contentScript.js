@@ -1,14 +1,3 @@
-var cssId = "myCss";
-if (!document.getElementById(cssId)) {
-  var head = document.getElementsByTagName("head")[0];
-  var link = document.createElement("link");
-  link.id = cssId;
-  link.rel = "stylesheet";
-  link.type = "text/css";
-  link.href = "https://fontlibrary.org/face/opendyslexic";
-  link.media = "screen";
-  head.appendChild(link);
-}
 var SpeechRecognition = SpeechRecognition || webkitSpeechRecognition;
 var recognition = new SpeechRecognition();
 recognition.continuous = true;
@@ -279,6 +268,17 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
   dfstatus = response.data.df;
   console.log(dfstatus);
   if (dfstatus == true) {
+    var cssId = "myCss";
+    if (!document.getElementById(cssId)) {
+      var head = document.getElementsByTagName("head")[0];
+      var link = document.createElement("link");
+      link.id = cssId;
+      link.rel = "stylesheet";
+      link.type = "text/css";
+      link.href = "https://fontlibrary.org/face/opendyslexic";
+      link.media = "screen";
+      head.appendChild(link);
+    }
     var sheet = document.createElement("style");
     sheet.innerHTML = "html *{font-family: OpenDyslexicRegular !important;}";
     document.body.appendChild(sheet);

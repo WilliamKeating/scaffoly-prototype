@@ -1,21 +1,21 @@
 #title {
-  color: #05386b;
-  margin-top: 5px;
+  color: #232140;
+  margin-top: 15px;
 }
 #profilepicture {
   margin-top: 15px;
   display: block;
 }
 #header {
-  background-color: #ffffff;
+  background-color: #fefefa;
 }
 body {
-  background-color: #ffffff;
-  min-width: 400px;
+  background-color: #fefefa;
+  min-width: 350px;
 }
 .button {
-  background-color: #8ee4af;
-  color: #edf5e1;
+  background-color: #7eb9ed;
+  color: #fefefa;
   width: 35px;
   height: 35px;
   border-radius: 50%;
@@ -24,7 +24,7 @@ body {
   line-height: 17.5px;
 }
 label {
-  color: #231f20;
+  color: #232140;
 }
 .inline {
   display: inline-block;
@@ -64,17 +64,17 @@ label {
   width: 26px;
   left: 4px;
   bottom: 4px;
-  background-color: white;
+  background-color: #fefefa;
   -webkit-transition: 0.4s;
   transition: 0.4s;
 }
 
 input:checked + .slider {
-  background-color: #8ee4af;
+  background-color: #7eb9ed;
 }
 
 input:focus + .slider {
-  box-shadow: 0 0 1px #8ee4af;
+  box-shadow: 0 0 1px #7eb9ed;
 }
 
 input:checked + .slider:before {
