@@ -82,28 +82,37 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     });
   }
   if (request.contextMenu == "contextMenu-tts") {
-    console.log("triggered");
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(tabs[0].id, { TTS: "getSelection" }, function (
-        response
-      ) {
-        console.log(response.selection);
-        selection = response.selection;
-        chrome.tts.isSpeaking(function (speaking) {
-          if (speaking) {
-            chrome.tts.stop();
+    console.log("1");
+    function first() {
+      code = "test";
+      chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, { TTS: "getSelection" }, function (
+          response
+        ) {
+          console.log(response.selection);
+          selection = response.selection;
+          chrome.tts.isSpeaking(function (speaking) {
+            if (speaking) {
+              chrome.tts.stop();
+            }
+          });
+          if (selection == "") {
+            alert(
+              "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
+            );
+            console.log("2");
+            code = 400;
+          } else {
+            startTTS(selection);
+            console.log("2");
+            code = 200;
           }
         });
-        if (selection == "") {
-          alert(
-            "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
-          );
-        } else {
-          startTTS(selection);
-        }
-        sendResponse({ code: `200` });
       });
-    });
+    }
+    first();
+    console.log(code);
+    sendResponse({ code: `200` });
   }
 });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {

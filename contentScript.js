@@ -208,33 +208,6 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
   console.log(whstatus);
   if (whstatus == true) {
     console.log("word higlighting on");
-    /*document.querySelector("body").classList.add("word_split");
-    function isHidden(el) {
-      var style = window.getComputedStyle(el);
-      return style.display === "none" || style.visibility === "hidden";
-    }
-    */
-    // get the body tag
-    // get all tags inside body
-    /*var allTags = body.getElementsByTagName("*");
-
-    //console.log(allTags);
-
-    for (var i = 0, max = allTags.length; i < max; i++) {
-      if (
-        isHidden(allTags[i]) ||
-        allTags[i].innerHTML == "" ||
-        allTags[i].innerHTML == null ||
-        allTags[i].innerHTML == undefined
-      ) {
-        //console.log(`HIDDEN ${allTags[i].outerHTML}`);
-      } else {
-        elements.push(allTags[i].outerHTML);
-      }
-    }
-    */
-    //elements.forEach((item, index) => {
-    //console.log(index);
     element = document.querySelector("body");
     console.log(element);
     charming(element, {
@@ -245,23 +218,6 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
         return `wordHighlight`;
       },
     });
-    /*const wordHighlightelements = document.querySelectorAll(".wordHighlight");
-    console.log(wordHighlightelements);
-    wordHighlightelements.forEach((item, index) => {
-      //console.log(index, item);
-
-      str = item;
-      console.log(str);
-
-      if (!/\S/.test(str)) {
-        console.log(
-          "string only contains whitespace (ie. spaces, tabs or line breaks)"
-        );
-        element.parentNode.removeChild(str);
-      }
-    });
-    //});
-    */
   }
 });
 chrome.runtime.sendMessage({ df: "status" }, function (response) {
