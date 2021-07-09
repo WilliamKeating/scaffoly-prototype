@@ -1,21 +1,62 @@
 <!DOCTYPE html>
-  <html>
-    <head>
-      <style>
-        button {
-          height: 30px;
-          width: 30px;
-          outline: none;
-          margin: 10px;
-        }
-      </style>
-    </head>
-    <body>
-      <div id="buttonDiv">
+<html>
+  <head>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+      integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" type="text/css" href="popup.css" />
+  </head>
+  <body>
+    <div class="option" id="header">
+      <h1 id="title" class="inline ml-3 mt-2">
+        <a
+          href="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/popup.html"
+        >
+          <img
+            id="scaffolylogo"
+            src="images/logo.svg"
+            width="200 px"
+            alt="scaffoly logo"
+          />
+        </a>
+      </h1>
+      <div class="dropdown mr-3 float-right">
+        <button class="dropbtn">
+          <img
+            class="rounded-circle"
+            height="30px"
+            id="profilepicture"
+            src="images/profileShadow.jpg"
+            alt="Profile picture"
+          />
+        </button>
+        <div class="dropdown-content">
+          <a
+            href="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/options.html"
+            id="SettingsBtn"
+            >Settings</a
+          >
+          <a href="#" id="accountBtn">Account</a>
+          <a href="#" id="logOutbtn">Log Out</a>
+        </div>
       </div>
-      <div>
-        <p>Choose a different background color!</p>
+    </div>
+    <hr />
+    <div id="main">
+      <div class="Option" id="wh-color-div">
+        <label class="inline ml-3">Change word highlighting color</label
+        ><input
+          class="inline float-right mr-3"
+          id="wh-color-input"
+          type="color"
+          value="#FFFF00"
+        />
       </div>
-    </body>
-    <script src="options.js"></script>
-  </html>
+      <hr />
+    </div>
+  </body>
+  <script src="options.js"></script>
+</html>

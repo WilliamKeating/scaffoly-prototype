@@ -250,7 +250,7 @@ stt.onclick = function () {
 df1 = document.getElementById("df");
 df1.onclick = function () {
   chrome.runtime.sendMessage({ df: df1.checked }, function (response) {
-    console.log(response.data);
+    console.log(response);
   });
   chrome.tabs.reload();
 };
@@ -258,7 +258,7 @@ df1.onclick = function () {
 wh1 = document.getElementById("wh");
 wh1.onclick = function () {
   chrome.runtime.sendMessage({ wh: wh1.checked }, function (response) {
-    console.log(response.data);
+    console.log(response);
   });
   chrome.tabs.reload();
 };

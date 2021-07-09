@@ -218,6 +218,26 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
         return `wordHighlight`;
       },
     });
+    chrome.runtime.sendMessage({ wh_color: "status" }, function (response) {
+      console.log(response);
+      wh_color = response.data.wh_color;
+      console.log(wh_color);
+      var cssId = "whCss";
+      if (!document.getElementById(cssId)) {
+        var head = document.getElementsByTagName("head")[0];
+        var link = document.createElement("link");
+        link.id = cssId;
+        link.rel = "stylesheet";
+        link.type = "text/css";
+        link.href =
+          "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/contentScript.css";
+        link.media = "screen";
+        head.appendChild(link);
+      }
+      var sheet = document.createElement("style");
+      sheet.innerHTML = `.wordHighlight:hover {background-color: ${wh_color}; }`;
+      document.body.appendChild(sheet);
+    });
   }
 });
 chrome.runtime.sendMessage({ df: "status" }, function (response) {

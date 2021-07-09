@@ -1,4 +1,4 @@
-let page = document.getElementById('buttonDiv');
+/*let page = document.getElementById('buttonDiv');
 const kButtonColors = ['#3aa757', '#e8453c', '#f9bb2d', '#4688f1'];
 function constructOptions(kButtonColors) {
   for (let item of kButtonColors) {
@@ -12,4 +12,15 @@ function constructOptions(kButtonColors) {
     page.appendChild(button);
   }
 }
-constructOptions(kButtonColors);
+constructOptions(kButtonColors);*/
+chrome.storage.sync.get(["wh_color"], function (result) {
+  document.getElementById("wh-color-input").value = result.wh_color;
+  console.log(result);
+});
+window.onbeforeunload = function () {
+  value = document.getElementById("wh-color-input").value;
+  chrome.storage.sync.set({ wh_color: value }, function (result) {
+    console.log(result);
+    chrome.tabs.reload();
+  });
+};
