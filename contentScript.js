@@ -257,7 +257,11 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
       head.appendChild(link);
     }
     var sheet = document.createElement("style");
-    sheet.innerHTML = "html *{font-family: OpenDyslexicRegular !important;}";
-    document.body.appendChild(sheet);
+    chrome.runtime.sendMessage({ df_font: "status" }, function (response) {
+      console.log(response);
+      df_font = response.data.df_font;
+      sheet.innerHTML = `html *{font-family: ${df_font} !important;}`;
+      document.body.appendChild(sheet);
+    });
   }
 });
