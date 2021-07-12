@@ -15,6 +15,9 @@ chrome.tts.getVoices(function (voices) {
     console.log("  lang: " + voices[i].lang);
     console.log("  extension id: " + voices[i].extensionId);
     console.log("  event types: " + voices[i].eventTypes);
+    option = document.createElement("option");
+    option.value = option.text = voices[i].voiceName;
+    document.getElementById("tts-voice-input").add(option);
   }
 });
 chrome.storage.sync.get(["tts_voice"], function (result) {
@@ -30,6 +33,11 @@ window.onbeforeunload = function () {
   });
   df_value = document.getElementById("df-font-input").value;
   chrome.storage.sync.set({ df_font: df_value }, function (result) {
+    console.log(result);
+    chrome.tabs.reload();
+  });
+  tts_voice_value = document.getElementById("tts-voice-input").value;
+  chrome.storage.sync.set({ tts_voice: tts_voice_value }, function (result) {
     console.log(result);
     chrome.tabs.reload();
   });
