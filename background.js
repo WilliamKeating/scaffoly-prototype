@@ -1,19 +1,3 @@
-var config = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
-  measurementId: "",
-};
-firebase.initializeApp(config);
-firebase.analytics();
-chrome.identity.getAuthToken({ interactive: true }, function (token) {
-  var credential = firebase.auth.GoogleAuthProvider.credential(null, token);
-  firebase.auth().signInWithCredential(credential);
-});
-
 chrome.contextMenus.create({
   id: "contextMenu-tts",
   title: "Read text out loud",
@@ -204,6 +188,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.df_font == "status")
     chrome.storage.sync.get(["df_font"], function (result) {
+      console.log(result);
       sendResponse({ data: result });
     });
   return true;
