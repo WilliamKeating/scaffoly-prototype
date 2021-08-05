@@ -12,8 +12,6 @@ function userStatus() {
     } else {
       document.getElementById("logIn").style.display = "block";
       document.getElementById("logedIn").style.display = "none";
-      document.body.style.backgroundImage =
-        "linear-gradient(0deg, rgb(115, 233, 221) 0%, rgb(157, 133, 255) 100%);";
     }
   });
 }
@@ -30,7 +28,7 @@ document
   });
 document.getElementById("logOutbtn").addEventListener("click", function () {
   chrome.runtime.sendMessage({ logOut: "logOut" });
-  userStatus();
+  window.location.replace("popup.html");
 });
 
 // something really weird is happening here. the first time i call wh status is returns nothing but then it works when i call it again but the one after wh status will not work if i do not call it first even though it does nothing. maybe the data base takes too long to respond the first time and then it is warmed up.
