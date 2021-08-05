@@ -10,9 +10,25 @@
     <link rel="stylesheet" type="text/css" href="popup.css" />
   </head>
   <body>
-    <div id="logIn">
-      <h1>Sign in</h1>
-      <button id="Google-login-btn">Sign in with Google</button>
+    <div id="logIn" style="display: none">
+      <div id="logIn-container">
+        <img
+          id="signupHeader"
+          src="images/logo.svg"
+          width="200 px"
+          alt="scaffoly logo"
+        />
+        <button id="Google-login-btn">
+          <img
+            id="Google-login-img"
+            src="images/btn_google_signin_dark_normal_web.png"
+          />
+        </button>
+        <h6 id="signUp">
+          Don't have an account?
+          <a href="https://scaffoly.com" target="_blank">Sign up</a>
+        </h6>
+      </div>
     </div>
     <div id="logedIn" style="display: none">
       <div class="option" id="header">
@@ -21,7 +37,7 @@
             href="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/popup.html"
           >
             <img
-              id="scaffolylogo"
+              id=""
               src="images/logo.svg"
               width="200 px"
               alt="scaffoly logo"

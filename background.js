@@ -123,9 +123,6 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.contextMenu == "contextMenu-tts_status") {
-    function speakingTrue() {
-      console.log("yes");
-    }
     if (speechStatus == "notSpeaking") {
       sendResponse({ speaking: false, paused: false });
     } else if (speechStatus == "speaking") {

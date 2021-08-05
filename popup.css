@@ -1,5 +1,47 @@
-#title {
+#signupHeader {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 15px;
+}
+#Google-login-btn {
+  padding: 0;
+  border: none;
+  display: block;
+  background: none;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 60px;
+  margin-bottom: 60px;
+}
+#signUp {
+  display: block;
   color: #232140;
+  padding-bottom: 15px;
+  margin-bottom: 0px;
+}
+body {
+  background: linear-gradient(
+    0deg,
+    rgba(115, 233, 221, 1) 0%,
+    rgba(139, 133, 255, 1) 100%
+  );
+}
+body {
+  min-width: 350px;
+}
+#logIn-container {
+  border-radius: 25px;
+  background: #fefefa;
+  padding: 20px;
+  width: 275px;
+  height: 300px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 50px;
+  margin-bottom: 50px;
+}
+#title {
   margin-top: 15px;
 }
 #profilepicture {
@@ -8,7 +50,7 @@
 #header {
   background-color: #fefefa;
 }
-body {
+#logedIn {
   background-color: #fefefa;
   min-width: 350px;
 }

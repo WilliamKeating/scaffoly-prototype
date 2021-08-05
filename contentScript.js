@@ -208,16 +208,6 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
   console.log(whstatus);
   if (whstatus == true) {
     console.log("word higlighting on");
-    element = document.querySelector("body");
-    console.log(element);
-    charming(element, {
-      split: function (string) {
-        return string.split(/(\w+)/g);
-      },
-      setClassName: function (index) {
-        return `wordHighlight`;
-      },
-    });
     chrome.runtime.sendMessage({ wh_color: "status" }, function (response) {
       console.log(response);
       wh_color = response.data.wh_color;
@@ -238,6 +228,28 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
       sheet.innerHTML = `.wordHighlight:hover {background-color: ${wh_color}; }`;
       document.body.appendChild(sheet);
     });
+    document.addEventListener("mousemove", (e) => {
+      x = e.offsetX;
+      y = e.offsetY;
+      console.log(document.elementFromPoint(x, y));
+      charming(document.elementFromPoint(x, y), {
+        split: function (string) {
+          return string.split(/(\w+)/g);
+        },
+        setClassName: function (index) {
+          return `wordHighlight`;
+        },
+      });
+    });
+    /*console.log(element);
+    charming(element, {
+      split: function (string) {
+        return string.split(/(\w+)/g);
+      },
+      setClassName: function (index) {
+        return `wordHighlight`;
+      },
+    });*/
   }
 });
 chrome.runtime.sendMessage({ df: "status" }, function (response) {

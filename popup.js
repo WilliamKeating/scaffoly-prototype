@@ -8,9 +8,12 @@ function userStatus() {
       document.getElementById("logIn").style.display = "none";
       document.getElementById("logedIn").style.display = "block";
       document.getElementById("profilepicture").src = user.photoURL;
+      document.body.style.background = "#fefefa";
     } else {
       document.getElementById("logIn").style.display = "block";
       document.getElementById("logedIn").style.display = "none";
+      document.body.style.backgroundImage =
+        "linear-gradient(0deg, rgb(115, 233, 221) 0%, rgb(157, 133, 255) 100%);";
     }
   });
 }
