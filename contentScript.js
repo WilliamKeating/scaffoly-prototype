@@ -228,18 +228,30 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
       sheet.innerHTML = `.wordHighlight:hover {background-color: ${wh_color}; }`;
       document.body.appendChild(sheet);
     });
+    /*element = document.querySelector("body");
+    console.log(element);
+    charming(element, {
+      split: function (string) {
+        return string.split(/(\w+)/g);
+      },
+      setClassName: function (index) {
+        return `wordHighlight`;
+      },
+    });*/
     document.addEventListener("mousemove", (e) => {
       x = e.offsetX;
       y = e.offsetY;
-      console.log(document.elementFromPoint(x, y));
-      charming(document.elementFromPoint(x, y), {
-        split: function (string) {
-          return string.split(/(\w+)/g);
-        },
-        setClassName: function (index) {
-          return `wordHighlight`;
-        },
-      });
+      element = document.elementFromPoint(x, y);
+      if (element != "") {
+        charming(document.elementFromPoint(x, y), {
+          split: function (string) {
+            return string.split(/(\w+)/g);
+          },
+          setClassName: function (index) {
+            return `wordHighlight`;
+          },
+        });
+      }
     });
     /*console.log(element);
     charming(element, {
@@ -274,6 +286,18 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
       df_font = response.data.df_font;
       sheet.innerHTML = `html *{font-family: ${df_font} !important;}`;
       document.body.appendChild(sheet);
+    });
+  }
+});
+chrome.runtime.sendMessage({ def: "status" }, function (response) {
+  console.log("cfgfxiuvhFUCscvlk");
+  defStatus = response.data.def;
+  console.log(defStatus);
+  if (defStatus == "true") {
+    console.log("YESSSS");
+    document.body.addEventListener("dblclick", function (e) {
+      selection = window.getSelection();
+      alert(selection);
     });
   }
 });

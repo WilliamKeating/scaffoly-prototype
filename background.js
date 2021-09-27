@@ -176,6 +176,13 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   return true;
 });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.def == "status")
+    chrome.storage.sync.get(["def"], function (result) {
+      sendResponse({ data: result });
+    });
+  return true;
+});
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.wh_color == "status")
     chrome.storage.sync.get(["wh_color"], function (result) {
       sendResponse({ data: result });
@@ -211,6 +218,13 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     });
   return true;
 });
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.def != "status")
+    chrome.storage.sync.set({ def: request.def }, function (result) {
+      sendResponse({ data: result });
+    });
+  return true;
+});
 
 chrome.runtime.onInstalled.addListener(function (details) {
   chrome.storage.sync.set({ df: "false" });
@@ -218,4 +232,5 @@ chrome.runtime.onInstalled.addListener(function (details) {
   chrome.storage.sync.set({ wh_color: "#FFFF00" });
   chrome.storage.sync.set({ df_font: "OpenDyslexicRegular" });
   chrome.storage.sync.set({ tts_voice: "Auto select" });
+  chrome.storage.sync.set({ def: "true" });
 });
