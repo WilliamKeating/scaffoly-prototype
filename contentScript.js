@@ -273,7 +273,6 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
         // It could cause future issues if we onlt take the first one, but I see no reason
         // for it to return multiple for a word
         const rect = range.getClientRects()[0];
-
         // Check if we over shot
         if (
           (rect.y + rect.height < e.clientY || rect.x + rect.width < e.clientX) &&
