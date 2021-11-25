@@ -1,6 +1,6 @@
 @font-face {
   font-family: "OpenDyslexic3Bold";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexic3-Bold.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexic3-Bold.ttf")
     format("truetype");
   font-weight: bold;
   font-style: normal;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: "OpenDyslexic3Regular";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexic3-Regular.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexic3-Regular.ttf")
     format("truetype");
   font-weight: normal;
   font-style: normal;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: "OpenDyslexicAltaBold";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexicAlta-Bold.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexicAlta-Bold.ttf")
     format("truetype");
   font-weight: bold;
   font-style: normal;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: "OpenDyslexicAltaBoldItalic";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexicAlta-BoldItalic.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexicAlta-BoldItalic.ttf")
     format("truetype");
   font-weight: bold;
   font-style: italic;
@@ -32,7 +32,7 @@
 
 @font-face {
   font-family: "OpenDyslexicAltaItalic";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexicAlta-Italic.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexicAlta-Italic.ttf")
     format("truetype");
   font-weight: normal;
   font-style: italic;
@@ -40,7 +40,7 @@
 
 @font-face {
   font-family: "OpenDyslexicAltaRegular";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexicAlta-Regular.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexicAlta-Regular.ttf")
     format("truetype");
   font-weight: normal;
   font-style: normal;
@@ -48,7 +48,7 @@
 
 @font-face {
   font-family: "OpenDyslexicBold";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexic-Bold.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexic-Bold.ttf")
     format("truetype");
   font-weight: bold;
   font-style: normal;
@@ -56,7 +56,7 @@
 
 @font-face {
   font-family: "OpenDyslexicBoldItalic";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexicBold-Italic.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexicBold-Italic.ttf")
     format("truetype");
   font-weight: bold;
   font-style: italic;
@@ -64,7 +64,7 @@
 
 @font-face {
   font-family: "OpenDyslexicItalic";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexic-Italic.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexic-Italic.ttf")
     format("truetype");
   font-weight: normal;
   font-style: italic;
@@ -72,7 +72,7 @@
 
 @font-face {
   font-family: "OpenDyslexicMonoRegular";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexicMono-Regular.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexicMono-Regular.ttf")
     format("truetype");
   font-weight: normal;
   font-style: normal;
@@ -80,7 +80,7 @@
 
 @font-face {
   font-family: "OpenDyslexicRegular";
-  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/OpenDyslexic/OpenDyslexic-Regular.ttf")
+  src: url("chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexic-Regular.ttf")
     format("truetype");
   font-weight: normal;
   font-style: normal;

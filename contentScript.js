@@ -290,14 +290,15 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
   }
 });
 chrome.runtime.sendMessage({ def: "status" }, function (response) {
-  console.log("cfgfxiuvhFUCscvlk");
   defStatus = response.data.def;
   console.log(defStatus);
   if (defStatus == "true") {
-    console.log("YESSSS");
     document.body.addEventListener("dblclick", function (e) {
-      selection = window.getSelection();
-      alert(selection);
+      selection = window.getSelection().toString();
+      console.log(selection);
+      if (selection != "") {
+        alert(selection.getRangeAt(0));
+      }
     });
   }
 });
