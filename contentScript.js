@@ -1,91 +1,23 @@
-var SpeechRecognition = SpeechRecognition || webkitSpeechRecognition;
-var recognition = new SpeechRecognition();
-recognition.continuous = true;
-recognizing = false;
-
-/*tboxquery = (function (array, glue) {
-  return array.join(glue + ",") + glue;
-})(
-  [
-    "[spellcheck]",
-    "[autocomplete]",
-    '[contentEditable]:not([contentEditable="false"])',
-    'input:not([readonly]):not([type="hidden"]):not([type="radio"]):not([type="button"]):not([type="file"]):not([type="checkbox"]):not([type="image"]):not([type="reset"]):not([type="submit"])',
-    "textarea:not([readonly])",
-    "form",
-  ],
-  "" +
-    ":not([disabled]):not([hidden])" +
-    ':not([spellcheck="true"]):not([autocomplete="on"])' +
-    ':not([style*="display:none"]):not([style*="visibility:hidden"]):not([style*="display: none"]):not([style*="visibility: hidden"])' +
-    ":not([done-spellcheckautocompleteenabler])"
-);
-*/
-//var textboxs = document.querySelectorAll(textboxquery);
-//textboxsarray = Array.prototype.slice.call(textboxs);
-//console.log(textboxs);
-
-/*recognition.onspeechend = function () {
-  // when user is done speaking
-  recognition.stop();
-};*/
-
-recognition.onstart = function () {
-  recognizing = true;
-  resultnum = 0;
+function stt_start() {
+  chrome.runtime.sendMessage({ stt: "start" }, function (response) {
+    if (response.status == "on") {
+      recognition_start();
+    } else if (response.status == "off") {
+      recognition_end();
+    }
+  });
+}
+function recognition_start() {
   document.getElementById("stt_button").innerHTML =
     "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphoneActive.svg' height='100' width='100' />";
-};
-
-recognition.onend = function () {
-  recognizing = false;
+}
+function recognition_end() {
   document.getElementById("stt_button").innerHTML =
     "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' />";
-};
-
-recognition.onerror = function (event) {
-  recognizing = false;
-  alert("Speech recognition error detected: " + event.error);
-};
-
-// This runs when the speech recognition service returns result
-recognition.onresult = function (event) {
-  var transcript = event.results[resultnum][0].transcript;
-  var confidence = event.results[resultnum][0].confidence;
-  resultnum = resultnum + 1;
-  console.log(confidence);
-  navigator.clipboard.readText().then(function (result) {
-    console.log(navigator.clipboard.writeText(""));
-    navigator.clipboard.writeText(transcript).then(
-      function () {
-        console.log(document.activeElement);
-        activeElement = document.activeElement;
-        if (
-          document.activeElement.nodeName == "TEXTAREA" ||
-          document.activeElement.nodeName == "INPUT" ||
-          document.activeElement.isContentEditable
-        ) {
-          document.execCommand("paste");
-        } else {
-          alert("Place cursor in a text field");
-        }
-      },
-      function () {
-        console.log("clipbard error - try again");
-      }
-    );
-    navigator.clipboard.writeText(result);
-  });
-};
-
-function stt_start() {
-  if (recognizing == true) {
-    recognition.stop();
-  } else {
-    recognition.start();
-  }
 }
-
+function recognition_error(error) {
+  alert("Speech recognition error detected: " + error);
+}
 function stt_ui() {
   if (document.getElementById("stt_button") != null) {
     document.getElementById("stt_button").remove();
@@ -117,30 +49,93 @@ function stt_ui() {
       });
   }
 }
+/*chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.transcript) {
+    transcript = request.transcript;
+    clipboard.readText().then(function (result) {
+      console.log(clipboard.writeText(""));
+      clipboard.writeText(transcript).then(
+        function () {
+          console.log(document.activeElement);
+          activeElement = document.activeElement;
+          if (
+            document.activeElement.nodeName == "TEXTAREA" ||
+            document.activeElement.nodeName == "INPUT" ||
+            document.activeElement.isContentEditable
+          ) {
+            document.execCommand("paste");
+          } else {
+            alert("Place cursor in a text field");
+          }
+        },
+        function () {
+          console.log("clipbard error - try again");
+        }
+      );
+      clipboard.writeText(result);
+    });
+  }
+});*/
+//Workaround to read and write text without permission uses execCommand which is deprecated
+function clipboard_readText() {
+  // Create hidden input with text
+  const el = document.createElement("textarea");
+  el.value = "before paste";
+  document.body.append(el);
 
-/*window.addEventListener(
-  "focus",
-  function () {
-    console.log("focused: ", document.activeElement);
-    if (textboxsarray.includes(document.activeElement) == true) {
-      console.log("is text box");
-    }
+  // Paste from clipboard into input
+  el.select();
+  const success = document.execCommand("paste");
+
+  // The contents of the clipboard
+  const text = el.value;
+  el.remove();
+  return text;
+}
+function clipboard_writeText(text) {
+  // Create hidden input with text
+  const el = document.createElement("textarea");
+  el.value = text;
+  document.body.append(el);
+
+  // Select the text and copy to clipboard
+  el.select();
+  const success = document.execCommand("copy");
+  el.remove();
+  return text;
+}
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.transcript) {
+    activeElement = document.activeElement;
+    transcript = request.transcript;
+    oldClipboard = clipboard_readText();
+    clipboard_writeText("");
+    clipboard_writeText(transcript);
+    //read/write text function unfocuses text box so I refocus
+    activeElement.focus();
     if (
-      document.activeElement.isContentEditable == true ||
-      document.activeElement.tagName == "TEXTAREA" ||
-      document.activeElement.getAttribute("role") == "textbox"
+      document.activeElement.nodeName == "TEXTAREA" ||
+      document.activeElement.nodeName == "INPUT" ||
+      document.activeElement.isContentEditable
     ) {
-      console.log("is og text");
-      textbox = document.activeElement;
+      document.execCommand("paste");
+    } else {
+      alert("Place cursor in a text field");
     }
-  },
-  true
-);
-*/
+    clipboard_writeText(oldClipboard);
+    //read/write text function unfocuses text box so I refocus
+    activeElement.focus();
+  }
+});
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.contextMenu == "contextMenu-stt") {
     stt_ui();
     sendResponse({ code: `200` });
+  }
+});
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.stt == "end") {
+    recognition_end();
   }
 });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
@@ -152,56 +147,6 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   }
 });
 
-// Soulution to messed up formating: use html element that does nothing so that i can add a class to each word. elemnt can not block css styles from parent div. or find a way to have new span inherent css of parent div.
-charming = function (
-  element,
-  {
-    tagName = "span",
-    split,
-    setClassName = function (index) {
-      return "char" + index;
-    },
-  } = {}
-) {
-  element.normalize();
-  let index = 1;
-  function inject(element) {
-    const parentNode = element.parentNode;
-    const nodeValue = element.nodeValue;
-    const array = split ? split(nodeValue) : nodeValue.split("");
-    array.forEach(function (string) {
-      const node = document.createElement(tagName);
-      const className = setClassName(index++, string);
-      if (className) {
-        node.className = className;
-      }
-      node.appendChild(document.createTextNode(string));
-      node.setAttribute("aria-hidden", "true");
-      parentNode.insertBefore(node, element);
-    });
-    if (nodeValue.trim() !== "") {
-      parentNode.setAttribute("aria-label", nodeValue);
-    }
-    parentNode.removeChild(element);
-  }
-  (function traverse(element) {
-    // `element` is itself a text node
-    if (element.nodeType === 3) {
-      return inject(element);
-    }
-    // `element` has a single child text node
-    const childNodes = Array.prototype.slice.call(element.childNodes); // static array of nodes
-    const length = childNodes.length;
-    if (length === 1 && childNodes[0].nodeType === 3) {
-      return inject(childNodes[0]);
-    }
-    // `element` has more than one child node
-    childNodes.forEach(function (childNode) {
-      traverse(childNode);
-    });
-  })(element);
-};
-
 chrome.runtime.sendMessage({ wh: "status" }, function (response) {
   whstatus = response.data.wh;
   elements = [];
@@ -209,59 +154,186 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
   if (whstatus == true) {
     console.log("word higlighting on");
     chrome.runtime.sendMessage({ wh_color: "status" }, function (response) {
-      console.log(response);
+      //save color of word highlighter
       wh_color = response.data.wh_color;
-      console.log(wh_color);
-      var cssId = "whCss";
-      if (!document.getElementById(cssId)) {
-        var head = document.getElementsByTagName("head")[0];
-        var link = document.createElement("link");
-        link.id = cssId;
-        link.rel = "stylesheet";
-        link.type = "text/css";
-        link.href =
-          "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/contentScript.css";
-        link.media = "screen";
-        head.appendChild(link);
+      // We need the body in order to get this started
+      const rootNode = document.body;
+
+      // This element becomes our highlight over a word
+      let highlight = document.createElement("div");
+      // Color and transparent
+      highlight.style.background = `${wh_color}`;
+      highlight.style.opacity = "0.5";
+      /// This method returns the position of the word in screen coordinates, so we need this
+      //highlight.style.position = "fixed";
+
+      // We can use absolute for if we add window.scrollX/Y to it
+      highlight.style.position = "absolute";
+
+      // Allows clicks to go through the div
+      highlight.style.pointerEvents = "none"; // OH NO MY IE 10 SUPPORT.
+      // If important, do this https://web.archive.org/web/20160401052004/www.vinylfox.com/forwarding-mouse-events-through-layers/
+
+      // Make sure the highlight is in the tree
+      rootNode.append(highlight);
+
+      // Track + Cache mouse position
+      mousePosition = [0, 0];
+
+      // Update Mouse Position
+      rootNode.addEventListener("mousemove", (event) => {
+        mousePosition = [event.clientX, event.clientY];
+      });
+
+      // Helper to turn hex values into css rgba
+      function hexToRGBA(hex, opacity) {
+        if (hex.length !== 6) {
+          return null;
+        }
+        let rgba =
+          "rgba(" +
+          parseInt("0x" + hex.slice(0, 2)) +
+          "," +
+          parseInt("0x" + hex.slice(2, 4)) +
+          "," +
+          parseInt("0x" + hex.slice(4, 6)) +
+          "," +
+          opacity;
+        return rgba;
       }
-      var sheet = document.createElement("style");
-      sheet.innerHTML = `.wordHighlight:hover {background-color: ${wh_color}; }`;
-      document.body.appendChild(sheet);
-    });
-    /*element = document.querySelector("body");
-    console.log(element);
-    charming(element, {
-      split: function (string) {
-        return string.split(/(\w+)/g);
-      },
-      setClassName: function (index) {
-        return `wordHighlight`;
-      },
-    });*/
-    document.addEventListener("mousemove", (e) => {
-      x = e.offsetX;
-      y = e.offsetY;
-      element = document.elementFromPoint(x, y);
-      if (element != "") {
-        charming(document.elementFromPoint(x, y), {
-          split: function (string) {
-            return string.split(/(\w+)/g);
-          },
-          setClassName: function (index) {
-            return `wordHighlight`;
-          },
+
+      // Helper function to determine if a point is in a rect
+      function inRect(e, rect) {
+        return (
+          rect.x < e.clientX &&
+          rect.x + rect.width > e.clientX &&
+          rect.y < e.clientY &&
+          rect.y + rect.height > e.clientY
+        );
+      }
+
+      // Regenerates the highlight
+      // Returns true on success and false on fail
+      function regenHighlights(e, element) {
+        // We will be using the Range API
+        let range = document.createRange();
+
+        // We get all the nodes inside of the tag
+        // Inside a node, like a p tag, there are text nodes. The range API
+        // only accepts textNodes for when we need to get word's xy
+        let textNodes = Array.from(element.childNodes)
+          // Only take TextNodes
+          .filter((child) => {
+            return child.nodeType === child.TEXT_NODE;
+          })
+          .filter((node) => {
+            range.selectNode(node);
+            // Verify that the cursor is inside the node
+            let rects = range.getClientRects();
+            for (let i = 0; i < rects.length; i++) {
+              if (inRect(e, rects[i])) {
+                return true;
+              }
+            }
+            return false;
+          });
+
+        if (textNodes.length === 0) {
+          return false;
+        }
+
+        // I see no reason for confilicting nodes here
+        const node = textNodes[0];
+
+        // Split the words and place them in an array with the form
+        // [[String, IndexInString]...]
+        // Note: This counts spaces
+        let ctr = 0;
+        const words = node.textContent.split(/(\s+)/g).map((word) => {
+          ctr += word.length;
+          return [word, ctr - word.length];
         });
+
+        // Setup for binary search
+        let index = parseInt(words.length / 2);
+        let upperBound = words.length - 1;
+        let lowerBound = 0;
+
+        // Perform Binary search for the word under the mouse
+        ctr = 0;
+        // Better stop cases do work, but this is fine
+        while (ctr < 100) {
+          // [1] is the start position of the word in the string
+          range.setStart(node, words[index][1]);
+          // Add the word's length to get the end positon
+          range.setEnd(node, words[index][1] + words[index][0].length);
+
+          // This method returns the rectangle around the word. Except it returns a list.
+          // It could cause future issues if we onlt take the first one, but I see no reason
+          // for it to return multiple for a word
+          const rect = range.getClientRects()[0];
+          // Check if we over shot
+          if (
+            (rect.y + rect.height < e.clientY ||
+              rect.x + rect.width < e.clientX) &&
+            !(rect.y > e.clientY)
+          ) {
+            lowerBound = index + 1;
+            index = parseInt((lowerBound + upperBound) / 2);
+          } else if (rect.y > e.clientY || rect.x > e.clientX) {
+            // Undershot
+            upperBound = index;
+            index = parseInt((lowerBound + upperBound) / 2);
+          } else {
+            // Otherwise we are perfect
+            // Not a good practice to add ints and string, but it works here
+
+            // If you are using React this will go in the return statement's
+            // style tag
+            highlight.style.top = rect.y + window.scrollY + "px";
+            highlight.style.left = rect.x + window.scrollX + "px";
+            highlight.style.width = rect.width + "px";
+            highlight.style.height = rect.height + "px";
+            break;
+          }
+
+          // Advance the counter
+          ctr++;
+        }
+
+        // More expressive to write it this way
+        // Instead of return ctr != 100
+        if (ctr == 100) {
+          return false;
+        }
+        return true;
       }
+
+      // We use this to throtle the update speed
+      window.setInterval(() => {
+        // Get all the elements from under the cursor
+        const elements = document.elementsFromPoint(
+          mousePosition[0],
+          mousePosition[1]
+        );
+        var i;
+        for (i = 0; i < elements.length; i++) {
+          // Finally generate highlights
+          if (
+            regenHighlights(
+              { clientX: mousePosition[0], clientY: mousePosition[1] },
+              elements[i]
+            )
+          ) {
+            // Break on the first one that works
+            break;
+          }
+        }
+        if (i === elements.length) {
+          highlight.style.width = "0";
+        }
+      }, 1000 / 30);
     });
-    /*console.log(element);
-    charming(element, {
-      split: function (string) {
-        return string.split(/(\w+)/g);
-      },
-      setClassName: function (index) {
-        return `wordHighlight`;
-      },
-    });*/
   }
 });
 chrome.runtime.sendMessage({ df: "status" }, function (response) {
@@ -286,6 +358,19 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
       df_font = response.data.df_font;
       sheet.innerHTML = `html *{font-family: ${df_font} !important;}`;
       document.body.appendChild(sheet);
+      //opendyslexic method below. Works on less sites but does not break things
+      /*
+      let style = document.createElement('link');
+      style.rel = 'stylesheet';
+      style.type = 'text/css';
+      style.setAttribute('id', 'opendyslexic');
+
+      style.href = chrome.extension.getURL(
+        `styles/core/${defaultFont.toLowerCase()}.css`
+      );
+
+      document.head.appendChild(style);
+      */
     });
   }
 });

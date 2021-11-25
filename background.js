@@ -62,9 +62,10 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
               if (index == utterances.length - 1) {
                 speechStatus = "notSpeaking";
                 console.log(speechStatus);
-                chrome.runtime.sendMessage({ tts: "end" }, function (
-                  response
-                ) {});
+                chrome.runtime.sendMessage(
+                  { tts: "end" },
+                  function (response) {}
+                );
               }
             }
           },
@@ -77,28 +78,30 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     function first() {
       code = "test";
       chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-        chrome.tabs.sendMessage(tabs[0].id, { TTS: "getSelection" }, function (
-          response
-        ) {
-          console.log(response.selection);
-          selection = response.selection;
-          chrome.tts.isSpeaking(function (speaking) {
-            if (speaking) {
-              chrome.tts.stop();
+        chrome.tabs.sendMessage(
+          tabs[0].id,
+          { TTS: "getSelection" },
+          function (response) {
+            console.log(response.selection);
+            selection = response.selection;
+            chrome.tts.isSpeaking(function (speaking) {
+              if (speaking) {
+                chrome.tts.stop();
+              }
+            });
+            if (selection == "") {
+              alert(
+                "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
+              );
+              console.log("2");
+              code = 400;
+            } else {
+              startTTS(selection);
+              console.log("2");
+              code = 200;
             }
-          });
-          if (selection == "") {
-            alert(
-              "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
-            );
-            console.log("2");
-            code = 400;
-          } else {
-            startTTS(selection);
-            console.log("2");
-            code = 200;
           }
-        });
+        );
       });
     }
     first();
@@ -137,6 +140,42 @@ chrome.contextMenus.create({
   title: "Voice typing",
   contexts: ["all"],
 });
+var SpeechRecognition = SpeechRecognition || webkitSpeechRecognition;
+var recognition = new SpeechRecognition();
+recognition.continuous = true;
+recognizing = false;
+resultnum = 0;
+recognition.onend = function () {
+  //might not always be in sync
+  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    chrome.tabs.sendMessage(tabs[0].id, { stt: "end" });
+  });
+};
+recognition.onresult = function (event) {
+  var transcript = event.results[resultnum][0].transcript;
+  var confidence = event.results[resultnum][0].confidence;
+  resultnum = resultnum + 1;
+  console.log(confidence);
+  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    chrome.tabs.sendMessage(tabs[0].id, { transcript: transcript });
+  });
+};
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  console.log(request);
+  if (request.stt == "start") {
+    if (recognizing == true) {
+      sendResponse({ status: "off" });
+      recognition.stop();
+      recognizing = false;
+    } else {
+      resultnum = 0;
+      recognizing = true;
+      recognition.start();
+      sendResponse({ status: "on" });
+    }
+  }
+});
+
 chrome.contextMenus.onClicked.addListener(function (info, tab) {
   if (info.menuItemId == "contextMenu-stt") {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
@@ -227,6 +266,12 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 });
 
 chrome.runtime.onInstalled.addListener(function (details) {
+  if (details.reason == "install") {
+    chrome.tabs.create({
+      url: chrome.extension.getURL("welcome.html"),
+      active: true,
+    });
+  }
   chrome.storage.sync.set({ df: "false" });
   chrome.storage.sync.set({ wh: "false" });
   chrome.storage.sync.set({ wh_color: "#FFFF00" });
