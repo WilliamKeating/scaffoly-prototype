@@ -62,10 +62,9 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
               if (index == utterances.length - 1) {
                 speechStatus = "notSpeaking";
                 console.log(speechStatus);
-                chrome.runtime.sendMessage(
-                  { tts: "end" },
-                  function (response) {}
-                );
+                chrome.runtime.sendMessage({ tts: "end" }, function (
+                  response
+                ) {});
               }
             }
           },
@@ -78,30 +77,28 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     function first() {
       code = "test";
       chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-        chrome.tabs.sendMessage(
-          tabs[0].id,
-          { TTS: "getSelection" },
-          function (response) {
-            console.log(response.selection);
-            selection = response.selection;
-            chrome.tts.isSpeaking(function (speaking) {
-              if (speaking) {
-                chrome.tts.stop();
-              }
-            });
-            if (selection == "") {
-              alert(
-                "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
-              );
-              console.log("2");
-              code = 400;
-            } else {
-              startTTS(selection);
-              console.log("2");
-              code = 200;
+        chrome.tabs.sendMessage(tabs[0].id, { TTS: "getSelection" }, function (
+          response
+        ) {
+          console.log(response.selection);
+          selection = response.selection;
+          chrome.tts.isSpeaking(function (speaking) {
+            if (speaking) {
+              chrome.tts.stop();
             }
+          });
+          if (selection == "") {
+            alert(
+              "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
+            );
+            console.log("2");
+            code = 400;
+          } else {
+            startTTS(selection);
+            console.log("2");
+            code = 200;
           }
-        );
+        });
       });
     }
     first();
@@ -273,9 +270,9 @@ chrome.runtime.onInstalled.addListener(function (details) {
     });
   }
   chrome.storage.sync.set({ df: "false" });
+  chrome.storage.sync.set({ def: "false" });
   chrome.storage.sync.set({ wh: "false" });
   chrome.storage.sync.set({ wh_color: "#FFFF00" });
   chrome.storage.sync.set({ df_font: "OpenDyslexicRegular" });
   chrome.storage.sync.set({ tts_voice: "Auto select" });
-  chrome.storage.sync.set({ def: "true" });
 });

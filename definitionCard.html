@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" type="text/css" href="card.css" />
+    <link rel="stylesheet" type="text/css" href="definitionCard.css" />
+    <script type="text/javascript" src="definitionCard.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,11 +24,18 @@
           height="27.2579 px"
           class="inline"
         >
-          <img
-            src="images/definition-speaker-button.svg"
-            width="27.2579 px"
-            height="27.2579 px"
-          />
+          <audio
+            id="sound1"
+            src="/wiki/File:en-us-replace.ogg"
+            preload="auto"
+          ></audio>
+          <button onclick="document.getElementById('sound1').play();">
+            <img
+              src="images/definition-speaker-button.svg"
+              width="27.2579 px"
+              height="27.2579 px"
+            />
+          </button>
         </div>
       </div>
       <div id="Scaffoly-Defcard-pronunciation" class="Tpadding-1">/rəplās/</div>

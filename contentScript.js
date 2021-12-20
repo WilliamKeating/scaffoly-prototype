@@ -377,12 +377,35 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
 chrome.runtime.sendMessage({ def: "status" }, function (response) {
   defStatus = response.data.def;
   console.log(defStatus);
-  if (defStatus == "true") {
+  if (defStatus == true) {
+    console.log("here");
     document.body.addEventListener("dblclick", function (e) {
-      selection = window.getSelection().toString();
+      selection = window.getSelection();
       console.log(selection);
       if (selection != "") {
-        alert(selection.getRangeAt(0));
+        if (document.getElementById("Scaffoly-iframe")) {
+          document.getElementById("Scaffoly-iframe").remove();
+        }
+        oRange = selection.getRangeAt(0); //get the text range
+        oRect = oRange.getBoundingClientRect();
+        console.log(oRect);
+        var iframe = document.createElement("iframe");
+        iframe.id = "Scaffoly-iframe";
+        // Must be declared at web_accessible_resources in manifest.json
+        iframe.src = chrome.runtime.getURL("definitionCard.html");
+        iframe.style.position = "fixed";
+        iframe.style.top = oRect.y + 20 + "px";
+        iframe.width = "100%";
+        iframe.height = "100%";
+        iframe.style.left = oRect.x + "px";
+        document.body.appendChild(iframe);
+        function removeDef() {
+          document.getElementById("Scaffoly-iframe").remove();
+          window.removeEventListener("scroll", removeDef);
+          window.removeEventListener("resize", removeDef);
+        }
+        window.addEventListener("scroll", removeDef);
+        window.addEventListener("resize", removeDef);
       }
     });
   }

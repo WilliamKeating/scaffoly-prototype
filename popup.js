@@ -46,6 +46,13 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
     document.getElementById("df").checked = true;
   }
 });
+chrome.runtime.sendMessage({ def: "status" }, function (response) {
+  dfstatus = response.data.def;
+  console.log("defstatus");
+  if (dfstatus == true) {
+    document.getElementById("def").checked = true;
+  }
+});
 chrome.runtime.sendMessage({ wh: "status" }, function (response) {
   whstatus = response.data.wh;
   console.log("whstatus");
@@ -163,10 +170,19 @@ stt.onclick = function () {
   });
 };
 
-df1 = document.getElementById("df");
-df1.onclick = function () {
-  console.log(df1.checked);
-  chrome.runtime.sendMessage({ df: df1.checked }, function (response) {
+df = document.getElementById("df");
+df.onclick = function () {
+  console.log(df.checked);
+  chrome.runtime.sendMessage({ df: df.checked }, function (response) {
+    console.log(response);
+  });
+  chrome.tabs.reload();
+};
+
+def = document.getElementById("def");
+def.onclick = function () {
+  console.log(def.checked);
+  chrome.runtime.sendMessage({ def: def.checked }, function (response) {
     console.log(response);
   });
   chrome.tabs.reload();
