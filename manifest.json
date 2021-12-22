@@ -22,7 +22,11 @@
     "images/microphone.svg",
     "OpenDyslexic/*",
     "definitionCard.html",
-    "definitionCard.css"
+    "definitionCard.css",
+    "definitionCard.js",
+    "images/definition-speaker-button.svg",
+    "/images/Def-logo.svg",
+    "/Fonts/*"
   ],
   "background": {
     "page": "background.html"

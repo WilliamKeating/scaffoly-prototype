@@ -383,29 +383,43 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
       selection = window.getSelection();
       console.log(selection);
       if (selection != "") {
-        if (document.getElementById("Scaffoly-iframe")) {
-          document.getElementById("Scaffoly-iframe").remove();
+        if (document.getElementById("Scaffoly-Defcard")) {
+          document.getElementById("Scaffoly-Defcard").remove();
         }
-        oRange = selection.getRangeAt(0); //get the text range
-        oRect = oRange.getBoundingClientRect();
-        console.log(oRect);
-        var iframe = document.createElement("iframe");
-        iframe.id = "Scaffoly-iframe";
-        // Must be declared at web_accessible_resources in manifest.json
-        iframe.src = chrome.runtime.getURL("definitionCard.html");
-        iframe.style.position = "fixed";
-        iframe.style.top = oRect.y + 20 + "px";
-        iframe.width = "100%";
-        iframe.height = "100%";
-        iframe.style.left = oRect.x + "px";
-        document.body.appendChild(iframe);
-        function removeDef() {
-          document.getElementById("Scaffoly-iframe").remove();
-          window.removeEventListener("scroll", removeDef);
-          window.removeEventListener("resize", removeDef);
-        }
-        window.addEventListener("scroll", removeDef);
-        window.addEventListener("resize", removeDef);
+        fetch(chrome.runtime.getURL("/definitionCard.html"))
+          .then((r) => r.text())
+          .then((html) => {
+            document.body.insertAdjacentHTML("afterend", html);
+            //console.log(html);
+            //var body = document.body;
+            //console.log(body);
+            //body.insertBefore(html, document.body.firstChild);
+            // not using innerHTML as it would break js event listeners of the page
+            oRange = selection.getRangeAt(0); //get the text range
+            oRect = oRange.getBoundingClientRect();
+            console.log(oRect);
+            //var iframe = document.createElement("iframe");
+            var card = document.getElementById("Scaffoly-Defcard");
+            //iframe.id = "Scaffoly-iframe";
+            // Must be declared at web_accessible_resources in manifest.json
+            //iframe.src = chrome.runtime.getURL("definitionCard.html");
+            card.style.position = "fixed";
+            card.style.top = oRect.y + 20 + "px";
+            card.width = "100%";
+            card.height = "100%";
+            card.style.left = oRect.x + "px";
+            //document.body.appendChild(iframe);
+            document.getElementById("defButton").onclick = function () {
+              document.getElementById("sound1").play();
+            };
+            function removeDef() {
+              document.getElementById("Scaffoly-Defcard").remove();
+              window.removeEventListener("scroll", removeDef);
+              window.removeEventListener("resize", removeDef);
+            }
+            window.addEventListener("scroll", removeDef);
+            window.addEventListener("resize", removeDef);
+          });
       }
     });
   }
