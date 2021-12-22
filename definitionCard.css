@@ -24,6 +24,10 @@
   float: right;
   padding-right: 20px;
 }
+#defButton {
+  background: none;
+  border: none;
+}
 .font-11 {
   font-size: 11px;
 }

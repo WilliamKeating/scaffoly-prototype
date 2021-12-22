@@ -414,9 +414,11 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
             };
             function removeDef() {
               document.getElementById("Scaffoly-Defcard").remove();
+              document.body.removeEventListener("click", removeDef);
               window.removeEventListener("scroll", removeDef);
               window.removeEventListener("resize", removeDef);
             }
+            document.body.addEventListener("click", removeDef);
             window.addEventListener("scroll", removeDef);
             window.addEventListener("resize", removeDef);
           });
