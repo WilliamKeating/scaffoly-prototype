@@ -32,7 +32,7 @@
   font-size: 11px;
 }
 .inline {
-  display: inline;
+  display: inline !important;
   vertical-align: top;
 }
 .Lpadding-15 {
