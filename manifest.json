@@ -20,7 +20,6 @@
   "web_accessible_resources": [
     "images/microphoneActive.svg",
     "images/microphone.svg",
-    "OpenDyslexic/*",
     "definitionCard.html",
     "definitionCard.css",
     "definitionCard.js",
