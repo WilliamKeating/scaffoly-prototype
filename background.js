@@ -56,6 +56,10 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
             );
             if (event.type == "error") {
               console.log("Error: " + event.errorMessage);
+              speechStatus = "notSpeaking";
+              chrome.runtime.sendMessage({ tts: "end" }, function (
+                response
+              ) {});
             }
             if (event.type == "end") {
               console.log(index == utterances.length - 1);
@@ -91,6 +95,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
             alert(
               "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
             );
+            chrome.runtime.sendMessage({ tts: "end" }, function (response) {});
             console.log("2");
             code = 400;
           } else {
@@ -142,6 +147,9 @@ var recognition = new SpeechRecognition();
 recognition.continuous = true;
 recognizing = false;
 resultnum = 0;
+recognition.addEventListener("error", function (event) {
+  alert("Speech recognition error detected: " + event.error);
+});
 recognition.onend = function () {
   //might not always be in sync
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {

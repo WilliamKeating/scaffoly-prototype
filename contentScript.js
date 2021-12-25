@@ -49,33 +49,6 @@ function stt_ui() {
       });
   }
 }
-/*chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.transcript) {
-    transcript = request.transcript;
-    clipboard.readText().then(function (result) {
-      console.log(clipboard.writeText(""));
-      clipboard.writeText(transcript).then(
-        function () {
-          console.log(document.activeElement);
-          activeElement = document.activeElement;
-          if (
-            document.activeElement.nodeName == "TEXTAREA" ||
-            document.activeElement.nodeName == "INPUT" ||
-            document.activeElement.isContentEditable
-          ) {
-            document.execCommand("paste");
-          } else {
-            alert("Place cursor in a text field");
-          }
-        },
-        function () {
-          console.log("clipbard error - try again");
-        }
-      );
-      clipboard.writeText(result);
-    });
-  }
-});*/
 //Workaround to read and write text without permission uses execCommand which is deprecated
 function clipboard_readText() {
   // Create hidden input with text

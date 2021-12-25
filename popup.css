@@ -26,6 +26,7 @@ body {
     rgba(115, 233, 221, 1) 0%,
     rgba(139, 133, 255, 1) 100%
   );
+  font-family: "Roboto", sans-serif;
 }
 body {
   min-width: 350px;

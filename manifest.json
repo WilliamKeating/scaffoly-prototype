@@ -13,9 +13,7 @@
     "ttsEngine",
     "tts",
     "clipboardWrite",
-    "clipboardRead",
-    "identity",
-    "web_accessible_resources"
+    "clipboardRead"
   ],
   "web_accessible_resources": [
     "images/microphoneActive.svg",
