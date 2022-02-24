@@ -1,0 +1,19 @@
+body {
+  background: linear-gradient(
+    0deg,
+    rgba(115, 233, 221, 1) 0%,
+    rgba(139, 133, 255, 1) 100%
+  );
+  font-family: "Roboto", sans-serif;
+}
+.slide {
+  border-radius: 25px;
+  background: #fefefa;
+  padding: 20px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: auto;
+  margin-bottom: auto;
+  height: 100%;
+  width: 100%;
+}

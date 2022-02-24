@@ -174,3 +174,6 @@ input:checked + .slider:before {
 .dropdown-content {
   right: 0;
 }
+.setting {
+  border-radius: 69px;
+}

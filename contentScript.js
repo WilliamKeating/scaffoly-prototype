@@ -21,6 +21,7 @@ function recognition_error(error) {
 function stt_ui() {
   if (document.getElementById("stt_button") != null) {
     document.getElementById("stt_button").remove();
+    document.getElementById("sttClose_button").remove();
   } else {
     var btn = document.createElement("button");
     if (document.getElementById("body") != null) {
@@ -46,6 +47,31 @@ function stt_ui() {
       .getElementById("stt_button")
       .addEventListener("click", function () {
         stt_start();
+      });
+    var btn = document.createElement("button");
+    if (document.getElementById("body") != null) {
+      document.getElementById("body").appendChild(btn);
+    } else {
+      document.body.appendChild(btn);
+    }
+    btn.type = "button";
+    btn.id = "sttClose_button";
+    btn.style.position = "fixed";
+    btn.style.width = "20px";
+    btn.style.height = "20px";
+    btn.style.borderRadius = "50%";
+    btn.style.border = "none";
+    btn.style.padding = "0px";
+    btn.style.lineHeight = "17.5px";
+    btn.style.right = "100px";
+    btn.style.top = "160px";
+    //btn.style.backgroundColor = "#8ee4af";
+    btn.innerHTML =
+      "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/closeButton.svg' height='20' width='20' />";
+    document
+      .getElementById("sttClose_button")
+      .addEventListener("click", function () {
+        stt_ui();
       });
   }
 }
@@ -448,6 +474,7 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                   ).innerText = definition[0].phonetic;
                   if (definition[0].meanings.length > 1) {
                     if (definition[0].meanings[0].definitions.length >= 3) {
+                      // If there are multiple parts of speech but one part of speech has at least 3 definitions (Means you have 3 definitions for one part of speech)
                       document.getElementById(
                         "Scaffoly-Defcard-Definition"
                       ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
@@ -471,6 +498,7 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                         i++;
                       }
                     } else {
+                      // If there are multiple parts of spech but one part of speech does not have more than 3 definitions (means that you have defionions for two parts of spech)
                       i = 0;
                       while (i < 2) {
                         document.getElementById(
@@ -495,6 +523,7 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                       }
                     }
                   } else {
+                    // If there is only one part of speech (means that you will only have definitions for one part of spech[up to 3 definitions])
                     document.getElementById(
                       "Scaffoly-Defcard-Definition"
                     ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;

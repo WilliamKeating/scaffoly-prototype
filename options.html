@@ -49,7 +49,7 @@
       <div class="Option" id="wh-color-div">
         <label class="inline ml-3">Change word highlighting color</label
         ><input
-          class="inline float-right mr-3"
+          class="inline float-right mr-3 setting"
           id="wh-color-input"
           type="color"
           value="#FFFF00"
@@ -58,7 +58,7 @@
       <hr />
       <div class="Option" id="df-font-div">
         <label class="inline ml-3">Change dyslexia font style</label>
-        <select class="inline ml-3" id="df-font-input">
+        <select class="inline ml-3 setting" id="df-font-input">
           <option value="OpenDyslexicRegular" selected>
             OpenDyslexic Regular
           </option>
@@ -74,12 +74,18 @@
       <hr />
       <div class="Option" id="tts-voice-div">
         <label class="inline ml-3">Change text to speach voice</label>
-        <select class="inline ml-3" id="tts-voice-input">
+        <select class="inline ml-3 setting" id="tts-voice-input">
           <option value="Auto select">Auto select</option>
         </select>
       </div>
       <hr />
     </div>
   </body>
+  <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase.js"></script>
+  <!-- If you enabled Analytics in your project, add the Firebase SDK for Analytics -->
+  <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase-analytics.js"></script>
+  <!-- Add Firebase products that you want to use -->
+  <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase-firestore.js"></script>
   <script src="options.js"></script>
 </html>

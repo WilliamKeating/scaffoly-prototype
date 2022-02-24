@@ -1,3 +1,19 @@
+function userStatus() {
+  chrome.runtime.sendMessage({ user: "status" }, function (response) {
+    console.log("user status");
+    console.log(response);
+    if (response.user != null) {
+      console.log(response.user);
+      user = response.user;
+      document.getElementById("profilepicture").src = user.photoURL;
+    } else {
+      window.location.replace(
+        "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/popup.html"
+      );
+    }
+  });
+}
+userStatus();
 document.body.style.background = "#fefefa";
 chrome.storage.sync.get(["wh_color"], function (result) {
   console.log(document.getElementById("wh-color-input").value);

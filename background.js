@@ -194,17 +194,6 @@ chrome.contextMenus.onClicked.addListener(function (info, tab) {
     });
   }
 });
-chrome.contextMenus.create({
-  id: "contextMenu-definition",
-  title: "Get definition",
-  contexts: ["all"],
-});
-chrome.contextMenus.onClicked.addListener(function (info, tab) {
-  if (info.menuItemId == "contextMenu-definition") {
-    console.log("yay!");
-  }
-});
-
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.df == "status")
     chrome.storage.sync.get(["df"], function (result) {

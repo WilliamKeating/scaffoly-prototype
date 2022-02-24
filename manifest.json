@@ -16,13 +16,10 @@
     "clipboardRead"
   ],
   "web_accessible_resources": [
-    "images/microphoneActive.svg",
-    "images/microphone.svg",
+    "images/*",
     "definitionCard.html",
     "definitionCard.css",
     "definitionCard.js",
-    "images/definition-speaker-button.svg",
-    "/images/Def-logo.svg",
     "/Fonts/*"
   ],
   "background": {
