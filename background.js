@@ -1,3 +1,27 @@
+//Tests to see if current content script is loaded on page
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.status == "inSync") {
+    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+      return chrome.tabs.sendMessage(
+        tabs[0].id,
+        { status: "inSync" },
+        (response) => {
+          console.log(response);
+          try {
+            if (response.code == 200) {
+              chrome.runtime.sendMessage(
+                { inSync: 200 },
+                function (response) {}
+              );
+            }
+          } catch (error) {
+            chrome.runtime.sendMessage({ inSync: 400 }, function (response) {});
+          }
+        }
+      );
+    });
+  }
+});
 chrome.contextMenus.create({
   id: "contextMenu-tts",
   title: "Read text out loud",
@@ -57,18 +81,20 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
             if (event.type == "error") {
               console.log("Error: " + event.errorMessage);
               speechStatus = "notSpeaking";
-              chrome.runtime.sendMessage({ tts: "end" }, function (
-                response
-              ) {});
+              chrome.runtime.sendMessage(
+                { tts: "end" },
+                function (response) {}
+              );
             }
             if (event.type == "end") {
               console.log(index == utterances.length - 1);
               if (index == utterances.length - 1) {
                 speechStatus = "notSpeaking";
                 console.log(speechStatus);
-                chrome.runtime.sendMessage({ tts: "end" }, function (
-                  response
-                ) {});
+                chrome.runtime.sendMessage(
+                  { tts: "end" },
+                  function (response) {}
+                );
               }
             }
           },
@@ -81,29 +107,34 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     function first() {
       code = "test";
       chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-        chrome.tabs.sendMessage(tabs[0].id, { TTS: "getSelection" }, function (
-          response
-        ) {
-          console.log(response.selection);
-          selection = response.selection;
-          chrome.tts.isSpeaking(function (speaking) {
-            if (speaking) {
-              chrome.tts.stop();
+        chrome.tabs.sendMessage(
+          tabs[0].id,
+          { TTS: "getSelection" },
+          function (response) {
+            console.log(response.selection);
+            selection = response.selection;
+            chrome.tts.isSpeaking(function (speaking) {
+              if (speaking) {
+                chrome.tts.stop();
+              }
+            });
+            if (selection == "") {
+              alert(
+                "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
+              );
+              chrome.runtime.sendMessage(
+                { tts: "end" },
+                function (response) {}
+              );
+              console.log("2");
+              code = 400;
+            } else {
+              startTTS(selection);
+              console.log("2");
+              code = 200;
             }
-          });
-          if (selection == "") {
-            alert(
-              "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
-            );
-            chrome.runtime.sendMessage({ tts: "end" }, function (response) {});
-            console.log("2");
-            code = 400;
-          } else {
-            startTTS(selection);
-            console.log("2");
-            code = 200;
           }
-        });
+        );
       });
     }
     first();
@@ -193,6 +224,11 @@ chrome.contextMenus.onClicked.addListener(function (info, tab) {
       );
     });
   }
+});
+chrome.contextMenus.create({
+  id: "contextMenu-definition",
+  title: "Get definition",
+  contexts: ["all"],
 });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.df == "status")

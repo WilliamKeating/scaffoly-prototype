@@ -1,3 +1,8 @@
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.status == "inSync") {
+    sendResponse({ code: 200 });
+  }
+});
 function stt_start() {
   chrome.runtime.sendMessage({ stt: "start" }, function (response) {
     if (response.status == "on") {
@@ -9,11 +14,11 @@ function stt_start() {
 }
 function recognition_start() {
   document.getElementById("stt_button").innerHTML =
-    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphoneActive.svg' height='100' width='100' />";
+    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphoneActive.svg' height='100' width='100' style='z-index: 2147483642;' />";
 }
 function recognition_end() {
   document.getElementById("stt_button").innerHTML =
-    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' />";
+    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' style='z-index: 2147483642;' />";
 }
 function recognition_error(error) {
   alert("Speech recognition error detected: " + error);
@@ -42,7 +47,7 @@ function stt_ui() {
     btn.style.top = "160px";
     //btn.style.backgroundColor = "#8ee4af";
     btn.innerHTML =
-      "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' />";
+      "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' style='z-index: 2147483642;' />";
     document
       .getElementById("stt_button")
       .addEventListener("click", function () {
@@ -359,17 +364,17 @@ chrome.runtime.sendMessage({ df: "status" }, function (response) {
       document.body.appendChild(sheet);
       //opendyslexic method below. Works on less sites but does not break things
       /*
-      let style = document.createElement('link');
-      style.rel = 'stylesheet';
-      style.type = 'text/css';
-      style.setAttribute('id', 'opendyslexic');
-
-      style.href = chrome.extension.getURL(
-        `styles/core/${defaultFont.toLowerCase()}.css`
-      );
-
-      document.head.appendChild(style);
-      */
+        let style = document.createElement('link');
+        style.rel = 'stylesheet';
+        style.type = 'text/css';
+        style.setAttribute('id', 'opendyslexic');
+  
+        style.href = chrome.extension.getURL(
+          `styles/core/${defaultFont.toLowerCase()}.css`
+        );
+  
+        document.head.appendChild(style);
+        */
     });
   }
 });
@@ -418,20 +423,20 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                   document.getElementById(
                     "Scaffoly-Defcard"
                   ).innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
-                  <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
-                  <div
-                    id="Scaffoly-Defcard-footer-logo"
-                    width="20.4505 px"
-                    height="20.4773 px"
-                    class="inline"
-                  >
-                    <img
-                      src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
+                    <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
+                    <div
+                      id="Scaffoly-Defcard-footer-logo"
                       width="20.4505 px"
                       height="20.4773 px"
-                    />
-                  </div>
-                  </div>`;
+                      class="inline"
+                    >
+                      <img
+                        src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
+                        width="20.4505 px"
+                        height="20.4773 px"
+                      />
+                    </div>
+                    </div>`;
                   document.getElementById("Scaffoly-Defcard").style.width =
                     "auto";
                 } else {
@@ -483,18 +488,21 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                         document.getElementById(
                           "Scaffoly-Defcard-Definition"
                         ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                        <div>
-                          <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                            i + 1
-                          }.</div>
-                          <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                          ${definition[0].meanings[0].definitions[i].definition}
+                          <div>
+                            <div class="Scaffoly-Defcard-Def-num font-11 inline">${
+                              i + 1
+                            }.</div>
+                            <div class="Scaffoly-Defcard-Def-Def font-11 inline">
+                            ${
+                              definition[0].meanings[0].definitions[i]
+                                .definition
+                            }
+                            </div>
                           </div>
-                        </div>
-                        <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                        "${definition[0].meanings[0].definitions[i].example}"
-                        </div>
-                      </div>`;
+                          <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
+                          "${definition[0].meanings[0].definitions[i].example}"
+                          </div>
+                        </div>`;
                         i++;
                       }
                     } else {
@@ -507,18 +515,18 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                         document.getElementById(
                           "Scaffoly-Defcard-Definition"
                         ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                      <div>
-                        <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                          i + 1
-                        }.</div>
-                        <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                        ${definition[0].meanings[i].definitions[0].definition}
+                        <div>
+                          <div class="Scaffoly-Defcard-Def-num font-11 inline">${
+                            i + 1
+                          }.</div>
+                          <div class="Scaffoly-Defcard-Def-Def font-11 inline">
+                          ${definition[0].meanings[i].definitions[0].definition}
+                          </div>
                         </div>
-                      </div>
-                      <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                      "${definition[0].meanings[i].definitions[0].example}"
-                      </div>
-                    </div>`;
+                        <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
+                        "${definition[0].meanings[i].definitions[0].example}"
+                        </div>
+                      </div>`;
                         i++;
                       }
                     }
@@ -532,18 +540,18 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                       document.getElementById(
                         "Scaffoly-Defcard-Definition"
                       ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                      <div>
-                        <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                          i + 1
-                        }.</div>
-                        <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                        ${definition[0].meanings[0].definitions[i].definition}
+                        <div>
+                          <div class="Scaffoly-Defcard-Def-num font-11 inline">${
+                            i + 1
+                          }.</div>
+                          <div class="Scaffoly-Defcard-Def-Def font-11 inline">
+                          ${definition[0].meanings[0].definitions[i].definition}
+                          </div>
                         </div>
-                      </div>
-                      <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                      "${definition[0].meanings[0].definitions[i].example}"
-                      </div>
-                    </div>`;
+                        <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
+                        "${definition[0].meanings[0].definitions[i].example}"
+                        </div>
+                      </div>`;
                       i++;
                     }
                   }
