@@ -1,3 +1,8 @@
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.status == "inSync") {
+    sendResponse({ code: 200 });
+  }
+});
 function stt_start() {
   chrome.runtime.sendMessage({ stt: "start" }, function (response) {
     if (response.status == "on") {
@@ -9,11 +14,11 @@ function stt_start() {
 }
 function recognition_start() {
   document.getElementById("stt_button").innerHTML =
-    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphoneActive.svg' height='100' width='100' />";
+    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphoneActive.svg' height='100' width='100' style='z-index: 2147483642;' />";
 }
 function recognition_end() {
   document.getElementById("stt_button").innerHTML =
-    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' />";
+    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' style='z-index: 2147483642;' />";
 }
 function recognition_error(error) {
   alert("Speech recognition error detected: " + error);
@@ -41,7 +46,7 @@ function stt_ui() {
     btn.style.top = "160px";
     //btn.style.backgroundColor = "#8ee4af";
     btn.innerHTML =
-      "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' />";
+      "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' style='z-index: 2147483642;' />";
     document
       .getElementById("stt_button")
       .addEventListener("click", function () {
