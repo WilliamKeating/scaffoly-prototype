@@ -18,7 +18,9 @@ function userStatus() {
         if (request.inSync == 200) {
           document.body.style.display = "block";
         } else {
-          document.body.style.display = "none";
+          window.location.replace(
+            "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/error.html"
+          );
         }
       });
       chrome.runtime.sendMessage({ status: "inSync" }, function (response) {});
@@ -202,8 +204,10 @@ def.onclick = function () {
   chrome.runtime.sendMessage({ def: def.checked }, function (response) {
     console.log(response);
   });
-  chrome.tabs.reload();
-  window.close();
+  setTimeout(function () {
+    chrome.tabs.reload();
+    window.close();
+  }, 2000);
 };
 
 wh1 = document.getElementById("wh");

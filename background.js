@@ -294,7 +294,30 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     });
   return true;
 });
-
+function urlToBase64(url, callback) {
+  var xhr = new XMLHttpRequest();
+  xhr.onload = function () {
+    var reader = new FileReader();
+    reader.onloadend = function () {
+      callback(reader.result);
+    };
+    reader.readAsDataURL(xhr.response);
+  };
+  xhr.open("GET", url);
+  xhr.responseType = "blob";
+  xhr.send();
+}
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  if (request.encodeWebToBase64) {
+    urlToBase64(request.encodeWebToBase64, (url) => {
+      alert(url);
+      chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, { convertedUrl: url });
+      });
+    });
+  }
+  return true;
+});
 chrome.runtime.onInstalled.addListener(function (details) {
   if (details.reason == "install") {
     chrome.tabs.create({

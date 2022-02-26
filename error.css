@@ -1,0 +1,49 @@
+#scaffloyLogo {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 15px;
+}
+#errorMessage {
+  text-align: center;
+}
+#errorImg {
+  padding: 0;
+  border: none;
+  display: block;
+  background: none;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 33px;
+  margin-bottom: 33px;
+  height: 66px;
+  width: 66px;
+}
+#signUp {
+  display: block;
+  color: #232140;
+  padding-bottom: 15px;
+  margin-bottom: 0px;
+}
+body {
+  background: linear-gradient(
+    0deg,
+    rgba(115, 233, 221, 1) 0%,
+    rgba(139, 133, 255, 1) 100%
+  );
+  font-family: "Roboto", sans-serif;
+}
+body {
+  min-width: 350px;
+}
+#logIn-container {
+  border-radius: 25px;
+  background: #fefefa;
+  padding: 20px;
+  width: 275px;
+  height: 300px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 50px;
+  margin-bottom: 50px;
+}

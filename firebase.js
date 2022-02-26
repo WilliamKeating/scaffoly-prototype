@@ -18,7 +18,7 @@ function checkAuthState() {
 }
 firebase
   .auth()
-  .setPersistence(firebase.auth.Auth.Persistence.SESSION)
+  .setPersistence(firebase.auth.Auth.Persistence.LOCAL)
   .then(() => {})
   .catch((error) => {
     // Handle Errors here.
