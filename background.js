@@ -120,7 +120,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
             });
             if (selection == "") {
               alert(
-                "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are geting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
+                "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are getting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
               );
               chrome.runtime.sendMessage(
                 { tts: "end" },
@@ -310,7 +310,6 @@ function urlToBase64(url, callback) {
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.encodeWebToBase64) {
     urlToBase64(request.encodeWebToBase64, (url) => {
-      alert(url);
       chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
         chrome.tabs.sendMessage(tabs[0].id, { convertedUrl: url });
       });

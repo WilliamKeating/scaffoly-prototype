@@ -1,34 +1,45 @@
 function userStatus() {
-  chrome.runtime.sendMessage({ user: "status" }, function (response) {
-    console.log("user status");
-    console.log(response);
-    if (response.user != null) {
-      console.log(response.user);
-      user = response.user;
-      document.getElementById("logIn").style.display = "none";
-      document.getElementById("logedIn").style.display = "block";
-      document.getElementById("profilepicture").src = user.photoURL;
-      document.body.style.background = "#fefefa";
-      chrome.runtime.onMessage.addListener(function (
-        request,
-        sender,
-        sendResponse
-      ) {
-        console.log(request.inSync);
-        if (request.inSync == 200) {
-          document.body.style.display = "block";
-        } else {
-          window.location.replace(
-            "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/error.html"
+  if (navigator.onLine) {
+    chrome.runtime.sendMessage({ user: "refresh" }, (response) => {
+      chrome.runtime.sendMessage({ user: "status" }, function (response) {
+        console.log("user status");
+        console.log(response);
+        if (response.user != null) {
+          console.log(response.user);
+          user = response.user;
+          document.getElementById("logIn").style.display = "none";
+          document.getElementById("logedIn").style.display = "block";
+          document.getElementById("profilepicture").src = user.photoURL;
+          document.body.style.background = "#fefefa";
+          chrome.runtime.onMessage.addListener(function (
+            request,
+            sender,
+            sendResponse
+          ) {
+            console.log(request.inSync);
+            if (request.inSync == 200) {
+              document.body.style.display = "block";
+            } else {
+              window.location.replace(
+                "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/error.html"
+              );
+            }
+          });
+          chrome.runtime.sendMessage(
+            { status: "inSync" },
+            function (response) {}
           );
+        } else {
+          document.getElementById("logIn").style.display = "block";
+          document.getElementById("logedIn").style.display = "none";
         }
       });
-      chrome.runtime.sendMessage({ status: "inSync" }, function (response) {});
-    } else {
-      document.getElementById("logIn").style.display = "block";
-      document.getElementById("logedIn").style.display = "none";
-    }
-  });
+    });
+  } else {
+    window.location.replace(
+      "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/error.html"
+    );
+  }
 }
 userStatus();
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {

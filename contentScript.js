@@ -1,3 +1,17 @@
+// var documentClone = document.cloneNode(true);
+// var article = new Readability(documentClone).parse();
+// console.log(article);
+// function addElem(tag, content, elem) {
+//   var newElem = document.createElement(tag);
+//   newElem.innerHTML = content;
+//   elem.appendChild(newElem);
+// }
+// document.body.innerHTML = "";
+// addElem("h1", article.title, document.body);
+// addElem("h3", article.byline, document.body);
+// addElem("p", article.content, document.body);
+
+//document.body.innerHTML = article.content;
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.status == "inSync") {
     sendResponse({ code: 200 });
@@ -115,7 +129,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     oldClipboard = clipboard_readText();
     clipboard_writeText("");
     clipboard_writeText(transcript);
-    //read/write text function unfocuses text box so I refocus
+    //read/write text function unfocus text box so I refocus
     activeElement.focus();
     if (
       document.activeElement.nodeName == "TEXTAREA" ||
@@ -127,7 +141,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
       alert("Place cursor in a text field");
     }
     clipboard_writeText(oldClipboard);
-    //read/write text function unfocuses text box so I refocus
+    //read/write text function unfocus text box so I refocus
     activeElement.focus();
   }
 });
@@ -156,7 +170,7 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
   elements = [];
   console.log(whstatus);
   if (whstatus == true) {
-    console.log("word higlighting on");
+    console.log("word highlighting on");
     chrome.runtime.sendMessage({ wh_color: "status" }, function (response) {
       //save color of word highlighter
       wh_color = response.data.wh_color;
@@ -488,7 +502,6 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                         sendResponse
                       ) {
                         if (request.convertedUrl) {
-                          alert(request.convertedUrl);
                           //replace the link with the base 64 data link from background
                           document.getElementById("defAudio").src =
                             request.convertedUrl;
@@ -498,7 +511,6 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                         encodeWebToBase64: audio,
                       });
                     } else {
-                      alert(audio);
                       document.getElementById("defAudio").src = audio;
                     }
                   });
