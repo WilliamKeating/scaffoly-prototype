@@ -1,17 +1,3 @@
-// var documentClone = document.cloneNode(true);
-// var article = new Readability(documentClone).parse();
-// console.log(article);
-// function addElem(tag, content, elem) {
-//   var newElem = document.createElement(tag);
-//   newElem.innerHTML = content;
-//   elem.appendChild(newElem);
-// }
-// document.body.innerHTML = "";
-// addElem("h1", article.title, document.body);
-// addElem("h3", article.byline, document.body);
-// addElem("p", article.content, document.body);
-
-//document.body.innerHTML = article.content;
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.status == "inSync") {
     sendResponse({ code: 200 });
@@ -485,15 +471,22 @@ chrome.runtime.sendMessage({ def: "status" }, function (response) {
                     );
                     cspCheckImage.src = CSP_CHECK_URL;
                   }
-                  if (
-                    definition[0].phonetics.length > 1 &&
-                    definition[0].phonetics[1].audio != ""
-                  ) {
-                    var audio = definition[0].phonetics[1].audio;
-                  } else {
-                    var audio = definition[0].phonetics[0].audio;
+                  function selectAudioLink() {
+                    if (definition[0].phonetics.length > 0) {
+                      if (
+                        definition[0].phonetics.length > 1 &&
+                        definition[0].phonetics[1].audio != ""
+                      ) {
+                        return definition[0].phonetics[1].audio;
+                      } else {
+                        return definition[0].phonetics[0].audio;
+                      }
+                    } else {
+                      return "";
+                    }
                   }
                   loadCspCheck((csp) => {
+                    audio = selectAudioLink();
                     if (csp) {
                       // If csp blocks defCard audio send to background to encode in data link base 64
                       chrome.runtime.onMessage.addListener(function (

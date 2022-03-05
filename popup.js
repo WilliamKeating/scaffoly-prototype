@@ -25,10 +25,9 @@ function userStatus() {
               );
             }
           });
-          chrome.runtime.sendMessage(
-            { status: "inSync" },
-            function (response) {}
-          );
+          chrome.runtime.sendMessage({ status: "inSync" }, function (
+            response
+          ) {});
         } else {
           document.getElementById("logIn").style.display = "block";
           document.getElementById("logedIn").style.display = "none";
@@ -111,18 +110,17 @@ function tts_button(element) {
       "<label class='inline ml-3'>Read highlighted text out loud</label> <button class='inline float-right mr-3 button' id='tts'><svg xmlns='http://www.w3.org/2000/svg' version='1.0' width='20' height='20' viewBox='0 0 75 75' > <path d='M39.389,13.769 L22.235,28.606 L6,28.606 L6,47.699 L21.989,47.699 L39.389,62.75 L39.389,13.769z'style='stroke: #111; stroke-width: 5;stroke-linejoin: round;fill: #111; ' /> <path d='M48,27.6a19.5,19.5 0 0 1 0,21.4M55.1,20.5a30,30 0 0 1 0,35.6M61.6,14a38.8,38.8 0 0 1 0,48.6'style=' fill: none; stroke: #111; stroke-width: 5; stroke-linecap: round;  '  /> </svg></button>";
     tts = document.getElementById("tts");
     tts.onclick = function () {
-      chrome.runtime.sendMessage(
-        { contextMenu: "contextMenu-tts" },
-        function (response) {
-          console.log(response.code);
-          if (response.code == "200") {
-            document.getElementById("tts").outerHTML =
-              " <button class='inline float-right mr-3 button' id='tts_cancel'><img src='images/stop.svg' height='20' width='20' /></button> <button class='inline float-right mr-3 button' id='tts_pause'><img src='images/pause.svg' height='20' width='20' /></button>";
-            tts_button("tts_pause");
-            tts_button("tts_cancel");
-          }
+      chrome.runtime.sendMessage({ contextMenu: "contextMenu-tts" }, function (
+        response
+      ) {
+        console.log(response.code);
+        if (response.code == "200") {
+          document.getElementById("tts").outerHTML =
+            " <button class='inline float-right mr-3 button' id='tts_cancel'><img src='images/stop.svg' height='20' width='20' /></button> <button class='inline float-right mr-3 button' id='tts_pause'><img src='images/pause.svg' height='20' width='20' /></button>";
+          tts_button("tts_pause");
+          tts_button("tts_cancel");
         }
-      );
+      });
     };
   } else if (element == "tts_pause") {
     tts_pause = document.getElementById("tts_pause");
@@ -160,26 +158,25 @@ function tts_button(element) {
 
 // See if tts is running when popup is opened so the correct buttons can be displayed
 
-chrome.runtime.sendMessage(
-  { contextMenu: "contextMenu-tts_status" },
-  function (result) {
-    paused = result.paused;
-    speaking = result.speaking;
-    console.log("paused: " + paused + " speaking: " + speaking);
-    if (speaking == false && paused == false) {
-      tts_button("tts");
-      console.log("tts");
-    }
-    if (paused == true) {
-      tts_button("resume_setup");
-      console.log("resume");
-    }
-    if (speaking == true && paused == false) {
-      tts_button("pause_setup");
-      console.log("pause");
-    }
+chrome.runtime.sendMessage({ contextMenu: "contextMenu-tts_status" }, function (
+  result
+) {
+  paused = result.paused;
+  speaking = result.speaking;
+  console.log("paused: " + paused + " speaking: " + speaking);
+  if (speaking == false && paused == false) {
+    tts_button("tts");
+    console.log("tts");
   }
-);
+  if (paused == true) {
+    tts_button("resume_setup");
+    console.log("resume");
+  }
+  if (speaking == true && paused == false) {
+    tts_button("pause_setup");
+    console.log("pause");
+  }
+});
 
 // resets the buttons when tts ends
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
