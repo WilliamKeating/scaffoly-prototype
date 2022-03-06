@@ -81,7 +81,7 @@ function stt_ui() {
   }
 }
 //Workaround to read and write text without permission uses execCommand which is deprecated
-function clipboard_readText() {
+function clipboardReadText() {
   // Create hidden input with text
   const el = document.createElement("textarea");
   el.value = "before paste";
@@ -96,7 +96,7 @@ function clipboard_readText() {
   el.remove();
   return text;
 }
-function clipboard_writeText(text) {
+function clipboardWriteText(text) {
   // Create hidden input with text
   const el = document.createElement("textarea");
   el.value = text;
@@ -108,51 +108,45 @@ function clipboard_writeText(text) {
   el.remove();
   return text;
 }
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.transcript) {
-    activeElement = document.activeElement;
-    transcript = request.transcript;
-    oldClipboard = clipboard_readText();
-    clipboard_writeText("");
-    clipboard_writeText(transcript);
-    //read/write text function unfocus text box so I refocus
-    activeElement.focus();
-    if (
-      document.activeElement.nodeName == "TEXTAREA" ||
-      document.activeElement.nodeName == "INPUT" ||
-      document.activeElement.isContentEditable
-    ) {
-      document.execCommand("paste");
-    } else {
-      alert("Place cursor in a text field");
-    }
-    clipboard_writeText(oldClipboard);
-    //read/write text function unfocus text box so I refocus
-    activeElement.focus();
+function insertTextIntoTextBox(text) {
+  const oldActiveElement = document.activeElement;
+  const oldClipboard = clipboardReadText();
+  clipboardWriteText(text);
+  //read/write text function unfocus text box so I refocus
+  oldActiveElement.focus();
+  if (
+    document.activeElement.nodeName == "TEXTAREA" ||
+    document.activeElement.nodeName == "INPUT" ||
+    document.activeElement.isContentEditable
+  ) {
+    document.execCommand("paste");
+  } else {
+    alert("Place cursor in a text field");
   }
-});
+  clipboardWriteText(oldClipboard);
+  //read/write text function unfocus text box so I refocus
+  oldActiveElement.focus();
+}
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.contextMenu == "contextMenu-stt") {
+  //STT listeners
+  if (request.transcript) {
+    insertTextIntoTextBox(request.transcript);
+  } else if (request.contextMenu == "contextMenu-stt") {
     stt_ui();
     sendResponse({ code: `200` });
-  }
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.stt == "end") {
+  } else if (request.stt == "end") {
     recognition_end();
   }
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.TTS == "getSelection") {
-    selection1 = window.getSelection();
+  //TTS Get selection listener
+  else if (request.TTS == "getSelection") {
+    let selection1 = window.getSelection();
     selection1 = selection1.toString();
     console.log(selection1);
     sendResponse({ selection: selection1 });
   }
 });
-
 chrome.runtime.sendMessage({ wh: "status" }, function (response) {
-  whstatus = response.data.wh;
+  const whstatus = response.data.wh;
   elements = [];
   console.log(whstatus);
   if (whstatus == true) {
@@ -340,28 +334,43 @@ chrome.runtime.sendMessage({ wh: "status" }, function (response) {
     });
   }
 });
+function insertCSSFile(id, link) {
+  const cssId = id;
+  const href = link;
+  if (!document.getElementById(cssId)) {
+    let head = document.getElementsByTagName("head")[0];
+    let link = document.createElement("link");
+    link.id = cssId;
+    link.rel = "stylesheet";
+    link.type = "text/css";
+    link.href = href;
+    link.media = "screen";
+    head.appendChild(link);
+  }
+}
+function insertStyleSheet(id, content) {
+  let sheet = document.createElement("style");
+  sheet.id = id;
+  sheet.innerHTML = content;
+  document.body.appendChild(sheet);
+}
+function removeElement(id) {
+  document.getElementById(id).remove();
+}
 chrome.runtime.sendMessage({ df: "status" }, function (response) {
-  dfstatus = response.data.df;
-  console.log(dfstatus);
-  if (dfstatus == true) {
-    var cssId = "myCss";
-    if (!document.getElementById(cssId)) {
-      var head = document.getElementsByTagName("head")[0];
-      var link = document.createElement("link");
-      link.id = cssId;
-      link.rel = "stylesheet";
-      link.type = "text/css";
-      link.href =
-        "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexic.css";
-      link.media = "screen";
-      head.appendChild(link);
-    }
-    var sheet = document.createElement("style");
+  const dfStatus = response.data.df;
+  console.log(dfStatus);
+  if (dfStatus == true) {
+    insertCSSFile(
+      "ScaffolyExtensionCustomFont",
+      "chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/Fonts/OpenDyslexic/OpenDyslexic.css"
+    );
     chrome.runtime.sendMessage({ df_font: "status" }, function (response) {
-      console.log(response);
-      df_font = response.data.df_font;
-      sheet.innerHTML = `html *{font-family: ${df_font} !important;}`;
-      document.body.appendChild(sheet);
+      const dfFont = response.data.df_font;
+      insertStyleSheet(
+        "ScaffolyExtensionCustomFontStyle",
+        `html *{font-family: ${dfFont} !important;}`
+      );
       //opendyslexic method below. Works on less sites but does not break things
       /*
         let style = document.createElement('link');
