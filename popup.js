@@ -1,5 +1,6 @@
 function userStatus() {
   if (navigator.onLine) {
+    //Does not detect weather there is internet just if wifi is connected
     chrome.runtime.sendMessage({ user: "refresh" }, (response) => {
       chrome.runtime.sendMessage({ user: "status" }, function (response) {
         console.log("user status");
@@ -57,33 +58,16 @@ document.getElementById("logOutbtn").addEventListener("click", function () {
   window.location.replace("popup.html");
 });
 
-// something really weird is happening here. the first time i call wh status is returns nothing but then it works when i call it again but the one after wh status will not work if i do not call it first even though it does nothing. maybe the data base takes too long to respond the first time and then it is warmed up.
-chrome.runtime.sendMessage({ wh: "status" }, function (response) {
-  whstatus = response.data.wh;
-  console.log("whstatus");
-  if (whstatus == true) {
-    document.getElementById("wh").checked = true;
-  }
-});
-chrome.runtime.sendMessage({ df: "status" }, function (response) {
-  dfstatus = response.data.df;
-  console.log("dfstatus");
-  if (dfstatus == true) {
+chrome.storage.local.get(["df", "wh", "def"], (result) => {
+  console.log(result);
+  if (result.df.status) {
     document.getElementById("df").checked = true;
   }
-});
-chrome.runtime.sendMessage({ def: "status" }, function (response) {
-  dfstatus = response.data.def;
-  console.log("defstatus");
-  if (dfstatus == true) {
-    document.getElementById("def").checked = true;
-  }
-});
-chrome.runtime.sendMessage({ wh: "status" }, function (response) {
-  whstatus = response.data.wh;
-  console.log("whstatus");
-  if (whstatus == true) {
+  if (result.wh.status) {
     document.getElementById("wh").checked = true;
+  }
+  if (result.def) {
+    document.getElementById("def").checked = true;
   }
 });
 // tts_button handles changing the image and functionality of the button for tts from and to play, pause, stop, etc.
@@ -199,33 +183,38 @@ stt.onclick = function () {
   });
 };
 
-df = document.getElementById("df");
-df.onclick = function () {
-  console.log(df.checked);
-  chrome.runtime.sendMessage({ df: df.checked }, function (response) {
-    console.log(response);
+//updating a object in storage could go in helper file loaded in multiple scripts
+function updateStorageObject(objectName, property, newVal) {
+  chrome.storage.local.get(objectName, (result) => {
+    let data = result[objectName];
+    data[property] = newVal;
+    chrome.storage.local.set({ [objectName]: data });
   });
-  // chrome.tabs.reload();
-  // window.close();
+}
+const dfBtn = document.getElementById("df");
+df.onclick = function () {
+  updateStorageObject("df", "status", dfBtn.checked);
 };
 
-def = document.getElementById("def");
+const def = document.getElementById("def");
 def.onclick = function () {
   console.log(def.checked);
-  chrome.runtime.sendMessage({ def: def.checked }, function (response) {
-    console.log(response);
-  });
+  chrome.storage.local.set({ def: def.checked });
+  // chrome.runtime.sendMessage({ def: def.checked }, function (response) {
+  //   console.log(response);
+  // });
   // setTimeout(function () {
   //   chrome.tabs.reload();
   //   window.close();
   // }, 2000);
 };
 
-wh1 = document.getElementById("wh");
-wh1.onclick = function () {
-  chrome.runtime.sendMessage({ wh: wh1.checked }, function (response) {
-    console.log(response);
-  });
+const wh = document.getElementById("wh");
+wh.onclick = function () {
+  updateStorageObject("wh", "status", wh.checked);
+  // chrome.runtime.sendMessage({ wh: wh.checked }, function (response) {
+  //   console.log(response);
+  // });
   // chrome.tabs.reload();
   // window.close();
 };

@@ -65,7 +65,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     console.log(utterances);
 
     //speak sentences in a row and set up necessary listeners for each speech instance
-    chrome.storage.sync.get(["tts_voice"], function (result) {
+    chrome.storage.local.get(["tts_voice"], function (result) {
       tts_voice = result.tts_voice;
       if (tts_voice == "Auto select") {
         tts_voice = null;
@@ -230,70 +230,70 @@ chrome.contextMenus.create({
   title: "Get definition",
   contexts: ["all"],
 });
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.df == "status")
-    chrome.storage.sync.get(["df"], function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.wh == "status")
-    chrome.storage.sync.get(["wh"], function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.def == "status")
-    chrome.storage.sync.get(["def"], function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.wh_color == "status")
-    chrome.storage.sync.get(["wh_color"], function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.df_font == "status")
-    chrome.storage.sync.get(["df_font"], function (result) {
-      console.log(result);
-      sendResponse({ data: result });
-    });
-  return true;
-});
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.df == "status")
+//     chrome.storage.local.get(["df"], function (result) {
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.wh == "status")
+//     chrome.storage.local.get(["wh"], function (result) {
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.def == "status")
+//     chrome.storage.local.get(["def"], function (result) {
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.wh_color == "status")
+//     chrome.storage.local.get(["wh_color"], function (result) {
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.df_font == "status")
+//     chrome.storage.local.get(["df_font"], function (result) {
+//       console.log(result);
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.tts_voice == "status")
-    chrome.storage.sync.get(["tts_voice"], function (result) {
+    chrome.storage.local.get(["tts_voice"], function (result) {
       sendResponse({ data: result });
     });
   return true;
 });
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.df != "status")
-    chrome.storage.sync.set({ df: request.df }, function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.wh != "status")
-    chrome.storage.sync.set({ wh: request.wh }, function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.def != "status")
-    chrome.storage.sync.set({ def: request.def }, function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.df != "status")
+//     chrome.storage.local.set({ df: request.df }, function (result) {
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.wh != "status")
+//     chrome.storage.local.set({ wh: request.wh }, function (result) {
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
+// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+//   if (request.def != "status")
+//     chrome.storage.local.set({ def: request.def }, function (result) {
+//       sendResponse({ data: result });
+//     });
+//   return true;
+// });
 function urlToBase64(url, callback) {
   var xhr = new XMLHttpRequest();
   xhr.onload = function () {
@@ -324,10 +324,10 @@ chrome.runtime.onInstalled.addListener(function (details) {
       active: true,
     });
   }
-  chrome.storage.sync.set({ df: "false" });
-  chrome.storage.sync.set({ def: "false" });
-  chrome.storage.sync.set({ wh: "false" });
-  chrome.storage.sync.set({ wh_color: "#FFFF00" });
-  chrome.storage.sync.set({ df_font: "OpenDyslexicRegular" });
-  chrome.storage.sync.set({ tts_voice: "Auto select" });
+  chrome.storage.local.set({
+    df: { status: false, font: "OpenDyslexicRegular" },
+  });
+  chrome.storage.local.set({ def: false });
+  chrome.storage.local.set({ wh: { status: false, color: "#FFFF00" } });
+  chrome.storage.local.set({ tts_voice: "Auto select" });
 });

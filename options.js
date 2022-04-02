@@ -15,15 +15,9 @@ function userStatus() {
 }
 userStatus();
 document.body.style.background = "#fefefa";
-chrome.storage.sync.get(["wh_color"], function (result) {
-  console.log(document.getElementById("wh-color-input").value);
-  document.getElementById("wh-color-input").value = result.wh_color;
-  console.log(result);
-});
-chrome.storage.sync.get(["df_font"], function (result) {
-  console.log(document.getElementById("df-font-input").value);
-  document.getElementById("df-font-input").value = result.df_font;
-  console.log(result);
+chrome.storage.local.get(["wh", "df"], function (result) {
+  document.getElementById("wh-color-input").value = result.wh.color;
+  document.getElementById("df-font-input").value = result.df.font;
 });
 chrome.tts.getVoices(function (voices) {
   for (var i = 0; i < voices.length; i++) {
@@ -37,30 +31,37 @@ chrome.tts.getVoices(function (voices) {
     document.getElementById("tts-voice-input").add(option);
   }
 });
-chrome.storage.sync.get(["tts_voice"], function (result) {
+chrome.storage.local.get(["tts_voice"], function (result) {
   console.log(document.getElementById("tts-voice-input").value);
   document.getElementById("tts-voice-input").value = result.tts_voice;
   console.log(result);
 });
-document.getElementById("wh-color-input").addEventListener("change", () => {
-  wh_value = document.getElementById("wh-color-input").value;
-  chrome.storage.sync.set({ wh_color: wh_value }, function (result) {
-    console.log(result);
-    chrome.tabs.reload();
+function updateStorageObject(objectName, property, newVal) {
+  chrome.storage.local.get(objectName, (result) => {
+    let data = result[objectName];
+    data[property] = newVal;
+    chrome.storage.local.set({ [objectName]: data });
   });
+}
+document.getElementById("wh-color-input").addEventListener("change", () => {
+  updateStorageObject(
+    "wh",
+    "color",
+    document.getElementById("wh-color-input").value
+  );
 });
 
 document.getElementById("df-font-input").addEventListener("change", () => {
-  df_value = document.getElementById("df-font-input").value;
-  chrome.storage.sync.set({ df_font: df_value }, function (result) {
-    console.log(result);
-    chrome.tabs.reload();
-  });
+  updateStorageObject(
+    "df",
+    "font",
+    document.getElementById("df-font-input").value
+  );
 });
 document.getElementById("tts-voice-input").addEventListener("change", () => {
   tts_voice_value = document.getElementById("tts-voice-input").value;
-  chrome.storage.sync.set({ tts_voice: tts_voice_value }, function (result) {
+  chrome.storage.local.set({ tts_voice: tts_voice_value }, function (result) {
     console.log(result);
-    chrome.tabs.reload();
+    // chrome.tabs.reload();
   });
 });
