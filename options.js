@@ -31,9 +31,10 @@ chrome.tts.getVoices(function (voices) {
     document.getElementById("tts-voice-input").add(option);
   }
 });
-chrome.storage.local.get(["tts_voice"], function (result) {
+chrome.storage.local.get(["tts"], function (result) {
   console.log(document.getElementById("tts-voice-input").value);
-  document.getElementById("tts-voice-input").value = result.tts_voice;
+  document.getElementById("tts-voice-input").value = result.tts.voice;
+  document.getElementById("tts-speed-slider").value = result.tts.speed;
   console.log(result);
 });
 function updateStorageObject(objectName, property, newVal) {
@@ -59,9 +60,12 @@ document.getElementById("df-font-input").addEventListener("change", () => {
   );
 });
 document.getElementById("tts-voice-input").addEventListener("change", () => {
-  tts_voice_value = document.getElementById("tts-voice-input").value;
-  chrome.storage.local.set({ tts_voice: tts_voice_value }, function (result) {
-    console.log(result);
-    // chrome.tabs.reload();
-  });
+  const ttsNewVoiceValue = document.getElementById("tts-voice-input").value;
+  updateStorageObject("tts", "voice", ttsNewVoiceValue);
+});
+document.getElementById("tts-speed-slider").addEventListener("change", () => {
+  const ttsNewSpeedValue = parseInt(
+    document.getElementById("tts-speed-slider").value
+  );
+  updateStorageObject("tts", "speed", ttsNewSpeedValue);
 });

@@ -7,7 +7,7 @@
       integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" type="text/css" href="popup.css" />
+    <link rel="stylesheet" type="text/css" href="options.css" />
   </head>
   <body>
     <div class="option" id="header">
@@ -79,6 +79,17 @@
         </select>
       </div>
       <hr />
+      <div class="Option" id="tts-speed-div">
+        <label class="inline ml-3">Change text to speech speed</label>
+        <input
+          type="range"
+          min="0.2"
+          max="5"
+          step="0.1"
+          class="inline ml-3 setting setting-slider"
+          id="tts-speed-slider"
+        />
+      </div>
     </div>
   </body>
   <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase.js"></script>

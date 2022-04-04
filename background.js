@@ -9,10 +9,9 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
           console.log(response);
           try {
             if (response.code == 200) {
-              chrome.runtime.sendMessage(
-                { inSync: 200 },
-                function (response) {}
-              );
+              chrome.runtime.sendMessage({ inSync: 200 }, function (
+                response
+              ) {});
             }
           } catch (error) {
             chrome.runtime.sendMessage({ inSync: 400 }, function (response) {});
@@ -35,7 +34,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     utterance = selection;
     // Break selection into sentences to avoid audio cut off glitch while maintaining flow
     utterance = utterance.replace(/([.?!])\s*(?=[A-Z])/g, "$1|").split("|");
-    sentencechunks = [];
+    sentenceChunks = [];
     // Breaks up sentences that are still too long into chunks less than 200 char (does not break words into parts)
     console.log(utterance);
     utterance.forEach((utterance, index) => {
@@ -44,36 +43,39 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
       var prev = 0;
       while (utterance[curr]) {
         if (utterance[curr++] == " ") {
-          sentencechunks.push(utterance.substring(prev, curr));
+          sentenceChunks.push(utterance.substring(prev, curr));
           prev = curr;
           curr += len;
         }
       }
-      sentencechunks.push(utterance.substr(prev));
+      sentenceChunks.push(utterance.substr(prev));
     });
-    console.log(sentencechunks);
+    console.log(sentenceChunks);
     // Breaks up words that are longer than 210 char (does not work on long numbers because they take to long to say so they need to break into chunks smaller than 210 but if we break everything to 50 char. words are cut in half that dont need to be.)
-    utterances = sentencechunks;
-    sentencechunks.forEach((sentencechunk, index) => {
-      if (sentencechunk.length > 210) {
-        sentencechunk = sentencechunk.match(/.{1,200}/g);
-        sentencechunk.forEach((sentencechunk1, index1) => {
-          utterances[index + index1] = sentencechunk1;
+    utterances = sentenceChunks;
+    sentenceChunks.forEach((sentenceChunk, index) => {
+      if (sentenceChunk.length > 210) {
+        sentenceChunk = sentenceChunk.match(/.{1,200}/g);
+        sentenceChunk.forEach((sentenceChunk1, index1) => {
+          utterances[index + index1] = sentenceChunk1;
         });
       }
     });
     console.log(utterances);
 
     //speak sentences in a row and set up necessary listeners for each speech instance
-    chrome.storage.local.get(["tts_voice"], function (result) {
-      tts_voice = result.tts_voice;
-      if (tts_voice == "Auto select") {
-        tts_voice = null;
-      }
-      utterances.forEach((utterance, index, utterances) => {
+    utterances.forEach((utterance, index, utterances) => {
+      //refresh prams between chunks
+      chrome.storage.local.get(["tts"], function (result) {
+        let ttsVoice = result.tts.voice;
+        let ttsSpeed = result.tts.speed;
+        if (ttsVoice == "Auto select") {
+          ttsVoice = null;
+        }
         chrome.tts.speak(utterance, {
           enqueue: true, //enqueue makes sure they speak in order
-          voiceName: tts_voice,
+          voiceName: ttsVoice,
+          rate: ttsSpeed,
           onEvent: function (event) {
             console.log(
               "Event " + event.type + " at position " + event.charIndex
@@ -81,20 +83,18 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
             if (event.type == "error") {
               console.log("Error: " + event.errorMessage);
               speechStatus = "notSpeaking";
-              chrome.runtime.sendMessage(
-                { tts: "end" },
-                function (response) {}
-              );
+              chrome.runtime.sendMessage({ tts: "end" }, function (
+                response
+              ) {});
             }
             if (event.type == "end") {
               console.log(index == utterances.length - 1);
               if (index == utterances.length - 1) {
                 speechStatus = "notSpeaking";
                 console.log(speechStatus);
-                chrome.runtime.sendMessage(
-                  { tts: "end" },
-                  function (response) {}
-                );
+                chrome.runtime.sendMessage({ tts: "end" }, function (
+                  response
+                ) {});
               }
             }
           },
@@ -107,34 +107,29 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     function first() {
       code = "test";
       chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-        chrome.tabs.sendMessage(
-          tabs[0].id,
-          { TTS: "getSelection" },
-          function (response) {
-            console.log(response.selection);
-            selection = response.selection;
-            chrome.tts.isSpeaking(function (speaking) {
-              if (speaking) {
-                chrome.tts.stop();
-              }
-            });
-            if (selection == "") {
-              alert(
-                "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are getting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
-              );
-              chrome.runtime.sendMessage(
-                { tts: "end" },
-                function (response) {}
-              );
-              console.log("2");
-              code = 400;
-            } else {
-              startTTS(selection);
-              console.log("2");
-              code = 200;
+        chrome.tabs.sendMessage(tabs[0].id, { TTS: "getSelection" }, function (
+          response
+        ) {
+          console.log(response.selection);
+          selection = response.selection;
+          chrome.tts.isSpeaking(function (speaking) {
+            if (speaking) {
+              chrome.tts.stop();
             }
+          });
+          if (selection == "") {
+            alert(
+              "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are getting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
+            );
+            chrome.runtime.sendMessage({ tts: "end" }, function (response) {});
+            console.log("2");
+            code = 400;
+          } else {
+            startTTS(selection);
+            console.log("2");
+            code = 200;
           }
-        );
+        });
       });
     }
     first();
@@ -266,13 +261,6 @@ chrome.contextMenus.create({
 //     });
 //   return true;
 // });
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.tts_voice == "status")
-    chrome.storage.local.get(["tts_voice"], function (result) {
-      sendResponse({ data: result });
-    });
-  return true;
-});
 // chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 //   if (request.df != "status")
 //     chrome.storage.local.set({ df: request.df }, function (result) {
@@ -329,5 +317,5 @@ chrome.runtime.onInstalled.addListener(function (details) {
   });
   chrome.storage.local.set({ def: false });
   chrome.storage.local.set({ wh: { status: false, color: "#FFFF00" } });
-  chrome.storage.local.set({ tts_voice: "Auto select" });
+  chrome.storage.local.set({ tts: { voice: "Auto select", speed: 1.0 } });
 });

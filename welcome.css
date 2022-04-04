@@ -1,19 +1,38 @@
-body {
-  background: linear-gradient(
-    0deg,
-    rgba(115, 233, 221, 1) 0%,
-    rgba(139, 133, 255, 1) 100%
-  );
-  font-family: "Roboto", sans-serif;
+:root {
+  --brand-blue: #7eb9ed;
+  --brand-green: #73e9dd;
+  --brand-purple: #8b85ff;
+  --brand-dark: #232140;
+  --brand-dark-light: #58595b;
+  --brand-light: #f1f2f2;
 }
-.slide {
-  border-radius: 25px;
-  background: #fefefa;
-  padding: 20px;
-  margin-left: auto;
-  margin-right: auto;
-  margin-top: auto;
-  margin-bottom: auto;
-  height: 100%;
-  width: 100%;
+.colorBlob {
+  position: fixed;
+  height: 50%;
+  left: 0;
+  bottom: 0;
+}
+.Roboto-light {
+  font-family: "Roboto", sans-serif;
+  font-weight: 100;
+  font-size: 4rem;
+  margin-right: 2rem;
+  margin-left: 2rem;
+}
+.grey {
+  color: var(--brand-dark-light);
+}
+.logo {
+  height: 4rem;
+  margin-left: 2rem;
+  margin-right: 2rem;
+}
+.contentCenter {
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.inline {
+  display: inline-block;
 }

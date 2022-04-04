@@ -1,4 +1,12 @@
-#scaffloyLogo {
+:root {
+  --brand-blue: #7eb9ed;
+  --brand-green: #73e9dd;
+  --brand-purple: #8b85ff;
+  --brand-dark: #232140;
+  --brand-dark-light: #58595b;
+  --brand-light: #f1f2f2;
+}
+#scaffolyLogo {
   display: block;
   margin-left: auto;
   margin-right: auto;
@@ -6,6 +14,8 @@
 }
 #errorMessage {
   text-align: center;
+  font-size: 1.5rem;
+  color: var(--brand-dark);
 }
 #errorImg {
   padding: 0;
@@ -32,6 +42,7 @@ body {
     rgba(139, 133, 255, 1) 100%
   );
   font-family: "Roboto", sans-serif;
+  font-weight: 100;
 }
 body {
   min-width: 350px;

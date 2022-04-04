@@ -1,3 +1,19 @@
+// class ScaffolyDefinitionCard extends HTMLElement {
+//   constructor() {
+//     // Always call super first in constructor
+//     super();
+//     // Create a shadow root
+//     this.attachShadow({ mode: "open" }); // sets and returns 'this.shadowRoot'
+//     const linkElem = document.createElement("link");
+//   }
+// }
+// window.customElements.define(
+//   "scaffoly-definition-card",
+//   ScaffolyDefinitionCard
+// );
+// const elm = document.createElement("scaffoly-definition-card");
+// document.body.insertAdjacentElement("afterend", elm);
+
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.status == "inSync") {
     sendResponse({ code: 200 });
@@ -198,6 +214,7 @@ function startWordHighlighting(color) {
       }
     }
     if (i === elements.length) {
+      //If you want highlighter to disappear when mouse leaves word
       highlight.style.width = "0";
     }
   }
@@ -401,7 +418,7 @@ function removeDefinitionPopupListener() {
   document.body.removeEventListener("dblclick", addDefinitionPopup);
 }
 function addDefinitionPopup() {
-  selection = window.getSelection();
+  const selection = window.getSelection();
   console.log(selection);
   if (selection != "") {
     if (document.getElementById("Scaffoly-Defcard")) {
@@ -418,116 +435,167 @@ function addDefinitionPopup() {
           .then((html) => {
             document.body.insertAdjacentHTML("afterend", html);
             let card = document.getElementById("Scaffoly-Defcard");
-            oRange = selection.getRangeAt(0);
-            oRect = oRange.getBoundingClientRect();
+            const oRange = selection.getRangeAt(0);
+            const oRect = oRange.getBoundingClientRect();
             console.log(oRect);
-            card.style.position = "fixed";
-            card.style.top = oRect.y + 20 + "px";
-            card.width = "100%";
-            card.height = "100%";
-            card.style.zIndex = "2147483642";
-            card.style.left = oRect.x + "px";
-            document.body.addEventListener("click", removeDefinitionPopup);
-            window.addEventListener("scroll", removeDefinitionPopup);
-            window.addEventListener("resize", removeDefinitionPopup);
-            if (definition.title == "No Definitions Found") {
-              document.getElementById(
-                "Scaffoly-Defcard"
-              ).innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
-                <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
-                <div
-                  id="Scaffoly-Defcard-footer-logo"
-                  width="20.4505 px"
-                  height="20.4773 px"
-                  class="inline"
-                >
-                  <img
-                    src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
+            if (oRect.x != 0 && oRect.bottom != 0) {
+              card.style.position = "fixed";
+              card.style.top = oRect.bottom + 5 + "px";
+              card.width = "100%";
+              card.height = "100%";
+              card.style.zIndex = "2147483642";
+              card.style.left = oRect.x + "px";
+              document.body.addEventListener("click", removeDefinitionPopup);
+              window.addEventListener("scroll", removeDefinitionPopup);
+              window.addEventListener("resize", removeDefinitionPopup);
+              if (definition.title == "No Definitions Found") {
+                document.getElementById(
+                  "Scaffoly-Defcard"
+                ).innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
+                  <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
+                  <div
+                    id="Scaffoly-Defcard-footer-logo"
                     width="20.4505 px"
                     height="20.4773 px"
-                  />
-                </div>
-                </div>`;
-              document.getElementById("Scaffoly-Defcard").style.width = "auto";
-            } else {
-              definition[0].meanings.forEach((item, index) => {
-                definition[0].meanings[index].definitions.forEach(
-                  (item1, index1) => {
+                    class="inline"
+                  >
+                    <img
+                      src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
+                      width="20.4505 px"
+                      height="20.4773 px"
+                    />
+                  </div>
+                  </div>`;
+                document.getElementById("Scaffoly-Defcard").style.width =
+                  "auto";
+              } else {
+                definition[0].meanings.forEach((item, index) => {
+                  definition[0].meanings[index].definitions.forEach(
+                    (item1, index1) => {
+                      if (
+                        definition[0].meanings[index].definitions[index1]
+                          .example == undefined
+                      ) {
+                        definition[0].meanings[index].definitions[
+                          index1
+                        ].example =
+                          "There is no example sentence for this definition";
+                      }
+                    }
+                  );
+                });
+                //Alerts when csp stops audio. Can fix in the future via data urls generated by background page (https://medium.com/kifi-engineering/dont-let-a-content-security-policy-your-extension-s-images-e062d6b88eac)
+                //replace audio error even listener with csp test
+                function selectAudioLink() {
+                  if (definition[0].phonetics.length > 0) {
                     if (
-                      definition[0].meanings[index].definitions[index1]
-                        .example == undefined
+                      definition[0].phonetics.length > 1 &&
+                      definition[0].phonetics[1].audio != ""
                     ) {
-                      definition[0].meanings[index].definitions[
-                        index1
-                      ].example =
-                        "There is no example sentence for this definition";
+                      return definition[0].phonetics[1].audio;
+                    } else {
+                      return definition[0].phonetics[0].audio;
                     }
-                  }
-                );
-              });
-              //Alerts when csp stops audio. Can fix in the future via data urls generated by background page (https://medium.com/kifi-engineering/dont-let-a-content-security-policy-your-extension-s-images-e062d6b88eac)
-              //replace audio error even listener with csp test
-              function selectAudioLink() {
-                if (definition[0].phonetics.length > 0) {
-                  if (
-                    definition[0].phonetics.length > 1 &&
-                    definition[0].phonetics[1].audio != ""
-                  ) {
-                    return definition[0].phonetics[1].audio;
                   } else {
-                    return definition[0].phonetics[0].audio;
+                    return "";
+                  }
+                }
+                loadCspCheck((csp) => {
+                  audio = selectAudioLink();
+                  if (csp) {
+                    // If csp blocks defCard audio send to background to encode in data link base 64
+                    chrome.runtime.onMessage.addListener(function (
+                      request,
+                      sender,
+                      sendResponse
+                    ) {
+                      if (request.convertedUrl) {
+                        //replace the link with the base 64 data link from background
+                        document.getElementById("defAudio").src =
+                          request.convertedUrl;
+                      }
+                    });
+                    chrome.runtime.sendMessage({
+                      encodeWebToBase64: audio,
+                    });
+                  } else {
+                    document.getElementById("defAudio").src = audio;
+                  }
+                });
+                document.getElementById("defButton").onclick = () => {
+                  document
+                    .getElementById("defAudio")
+                    .play()
+                    .catch((error) => {
+                      console.log({
+                        userMessage:
+                          "Definition audio may be temporarily inaccessible or is not yet supported on this website",
+                        error: error,
+                      });
+                      alert(
+                        "Definition audio may be temporarily inaccessible or is not yet supported on this website"
+                      );
+                    });
+                };
+                document.getElementById("Scaffoly-Defcard-word").innerText =
+                  definition[0].word;
+                document.getElementById("Scaffoly-Defcard-word").href =
+                  definition[0].sourceUrls[0];
+                document.getElementById(
+                  "Scaffoly-Defcard-pronunciation"
+                ).innerText = definition[0].phonetic;
+                if (definition[0].meanings.length > 1) {
+                  if (definition[0].meanings[0].definitions.length >= 3) {
+                    // If there are multiple parts of speech but one part of speech has at least 3 definitions (Means you have 3 definitions for one part of speech)
+                    document.getElementById(
+                      "Scaffoly-Defcard-Definition"
+                    ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
+                    i = 0;
+                    while (i < 3) {
+                      document.getElementById(
+                        "Scaffoly-Defcard-Definition"
+                      ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
+                        <div>
+                          <div class="Scaffoly-Defcard-Def-num font-11 inline">${
+                            i + 1
+                          }.</div>
+                          <div class="Scaffoly-Defcard-Def-Def font-11 inline">
+                          ${definition[0].meanings[0].definitions[i].definition}
+                          </div>
+                        </div>
+                        <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
+                        "${definition[0].meanings[0].definitions[i].example}"
+                        </div>
+                      </div>`;
+                      i++;
+                    }
+                  } else {
+                    // If there are multiple parts of speech but one part of speech does not have more than 3 definitions (means that you have defionions for two parts of spech)
+                    i = 0;
+                    while (i < 2) {
+                      document.getElementById(
+                        "Scaffoly-Defcard-Definition"
+                      ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[i].partOfSpeech} </div>`;
+                      document.getElementById(
+                        "Scaffoly-Defcard-Definition"
+                      ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
+                      <div>
+                        <div class="Scaffoly-Defcard-Def-num font-11 inline">${
+                          i + 1
+                        }.</div>
+                        <div class="Scaffoly-Defcard-Def-Def font-11 inline">
+                        ${definition[0].meanings[i].definitions[0].definition}
+                        </div>
+                      </div>
+                      <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
+                      "${definition[0].meanings[i].definitions[0].example}"
+                      </div>
+                    </div>`;
+                      i++;
+                    }
                   }
                 } else {
-                  return "";
-                }
-              }
-              loadCspCheck((csp) => {
-                audio = selectAudioLink();
-                if (csp) {
-                  // If csp blocks defCard audio send to background to encode in data link base 64
-                  chrome.runtime.onMessage.addListener(function (
-                    request,
-                    sender,
-                    sendResponse
-                  ) {
-                    if (request.convertedUrl) {
-                      //replace the link with the base 64 data link from background
-                      document.getElementById("defAudio").src =
-                        request.convertedUrl;
-                    }
-                  });
-                  chrome.runtime.sendMessage({
-                    encodeWebToBase64: audio,
-                  });
-                } else {
-                  document.getElementById("defAudio").src = audio;
-                }
-              });
-              document.getElementById("defButton").onclick = () => {
-                document
-                  .getElementById("defAudio")
-                  .play()
-                  .catch((error) => {
-                    console.log({
-                      userMessage:
-                        "Definition audio may be temporarily inaccessible or is not yet supported on this website",
-                      error: error,
-                    });
-                    alert(
-                      "Definition audio may be temporarily inaccessible or is not yet supported on this website"
-                    );
-                  });
-              };
-              document.getElementById("Scaffoly-Defcard-word").innerText =
-                definition[0].word;
-              document.getElementById("Scaffoly-Defcard-word").href =
-                definition[0].sourceUrls[0];
-              document.getElementById(
-                "Scaffoly-Defcard-pronunciation"
-              ).innerText = definition[0].phonetic;
-              if (definition[0].meanings.length > 1) {
-                if (definition[0].meanings[0].definitions.length >= 3) {
-                  // If there are multiple parts of speech but one part of speech has at least 3 definitions (Means you have 3 definitions for one part of speech)
+                  // If there is only one part of speech (means that you will only have definitions for one part of spech[up to 3 definitions])
                   document.getElementById(
                     "Scaffoly-Defcard-Definition"
                   ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
@@ -550,54 +618,6 @@ function addDefinitionPopup() {
                     </div>`;
                     i++;
                   }
-                } else {
-                  // If there are multiple parts of speech but one part of speech does not have more than 3 definitions (means that you have defionions for two parts of spech)
-                  i = 0;
-                  while (i < 2) {
-                    document.getElementById(
-                      "Scaffoly-Defcard-Definition"
-                    ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[i].partOfSpeech} </div>`;
-                    document.getElementById(
-                      "Scaffoly-Defcard-Definition"
-                    ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                    <div>
-                      <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                        i + 1
-                      }.</div>
-                      <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                      ${definition[0].meanings[i].definitions[0].definition}
-                      </div>
-                    </div>
-                    <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                    "${definition[0].meanings[i].definitions[0].example}"
-                    </div>
-                  </div>`;
-                    i++;
-                  }
-                }
-              } else {
-                // If there is only one part of speech (means that you will only have definitions for one part of spech[up to 3 definitions])
-                document.getElementById(
-                  "Scaffoly-Defcard-Definition"
-                ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
-                i = 0;
-                while (i < 3) {
-                  document.getElementById(
-                    "Scaffoly-Defcard-Definition"
-                  ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                    <div>
-                      <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                        i + 1
-                      }.</div>
-                      <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                      ${definition[0].meanings[0].definitions[i].definition}
-                      </div>
-                    </div>
-                    <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                    "${definition[0].meanings[0].definitions[i].example}"
-                    </div>
-                  </div>`;
-                  i++;
                 }
               }
             }
