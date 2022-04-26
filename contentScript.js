@@ -440,11 +440,11 @@ function addDefinitionPopup() {
             console.log(oRect);
             if (oRect.x != 0 && oRect.bottom != 0) {
               card.style.position = "fixed";
-              card.style.top = oRect.bottom + 5 + "px";
+              // card.style.top = oRect.bottom + 5 + "px";
               card.width = "100%";
               card.height = "100%";
               card.style.zIndex = "2147483642";
-              card.style.left = oRect.x + "px";
+              // card.style.left = oRect.x + "px";
               document.body.addEventListener("click", removeDefinitionPopup);
               window.addEventListener("scroll", removeDefinitionPopup);
               window.addEventListener("resize", removeDefinitionPopup);
@@ -619,6 +619,152 @@ function addDefinitionPopup() {
                     i++;
                   }
                 }
+              }
+              function TryPosition(oRect, elementId, position, offSet) {
+                const element = document.getElementById(elementId);
+                let result = {
+                  OnScreen: null,
+                  Coordinates: { top: null, left: null },
+                };
+                switch (position) {
+                  case "BottomRight":
+                    element.style.top = result.Coordinates.top =
+                      oRect.bottom + offSet + "px";
+                    element.style.left = result.Coordinates.left =
+                      oRect.left + "px";
+                    result.OnScreen = isOnScreen(element);
+                    ResetElementPosition(element);
+                    return result;
+                  case "BottomLeft":
+                    element.style.top = result.Coordinates.top =
+                      oRect.bottom + offSet + "px";
+                    console.log(
+                      oRect.right - element.getBoundingClientRect().width
+                    );
+                    element.style.left = result.Coordinates.left =
+                      oRect.right -
+                      element.getBoundingClientRect().width +
+                      "px";
+                    result.OnScreen = isOnScreen(element);
+                    ResetElementPosition(element);
+                    return result;
+                  case "TopRight":
+                    console.log(element.getBoundingClientRect().height);
+                    element.style.top = result.Coordinates.top =
+                      oRect.top -
+                      offSet -
+                      element.getBoundingClientRect().height +
+                      "px";
+                    element.style.left = result.Coordinates.left =
+                      oRect.left + "px";
+                    result.OnScreen = isOnScreen(element);
+                    ResetElementPosition(element);
+                    return result;
+                  case "TopLeft":
+                    console.log(element.getBoundingClientRect().height);
+                    element.style.top = result.Coordinates.top =
+                      oRect.top -
+                      offSet -
+                      element.getBoundingClientRect().height +
+                      "px";
+                    element.style.left = result.Coordinates.left =
+                      oRect.right -
+                      element.getBoundingClientRect().width +
+                      "px";
+                    result.OnScreen = isOnScreen(element);
+                    ResetElementPosition(element);
+                    return result;
+                  default:
+                    console.error({
+                      type: "internal",
+                      message: "Not valid position for definition popup",
+                    });
+                }
+              }
+              function ResetElementPosition(element) {
+                if (element.style.position === "fixed") {
+                  element.style.top = "";
+                  element.style.left = "";
+                  return true;
+                } else {
+                  return false;
+                }
+              }
+              function SetElementPosition(element, top, left) {
+                if (element.style.position === "fixed") {
+                  element.style.top = top;
+                  element.style.left = left;
+                  return true;
+                } else {
+                  return false;
+                }
+              }
+              function isOnScreen(element) {
+                if (
+                  window.visualViewport.width -
+                    element.getBoundingClientRect().right >
+                    0 &&
+                  element.getBoundingClientRect().left > 0 &&
+                  window.visualViewport.height -
+                    element.getBoundingClientRect().bottom >
+                    0 &&
+                  element.getBoundingClientRect().top > 0
+                ) {
+                  return true;
+                } else {
+                  return false;
+                }
+              }
+
+              const BottomRight = TryPosition(
+                oRect,
+                "Scaffoly-Defcard",
+                "BottomRight",
+                5
+              );
+              const BottomLeft = TryPosition(
+                oRect,
+                "Scaffoly-Defcard",
+                "BottomLeft",
+                5
+              );
+              const TopRight = TryPosition(
+                oRect,
+                "Scaffoly-Defcard",
+                "TopRight",
+                5
+              );
+              const TopLeft = TryPosition(
+                oRect,
+                "Scaffoly-Defcard",
+                "TopLeft",
+                5
+              );
+              console.log(TopLeft, TopRight, BottomRight, BottomLeft);
+              if (BottomRight.OnScreen) {
+                SetElementPosition(
+                  document.getElementById("Scaffoly-Defcard"),
+                  BottomRight.Coordinates.top,
+                  BottomRight.Coordinates.left
+                );
+              } else if (BottomLeft.OnScreen) {
+                SetElementPosition(
+                  document.getElementById("Scaffoly-Defcard"),
+                  BottomLeft.Coordinates.top,
+                  BottomLeft.Coordinates.left
+                );
+              } else if (TopRight.OnScreen) {
+                SetElementPosition(
+                  document.getElementById("Scaffoly-Defcard"),
+                  TopRight.Coordinates.top,
+                  TopRight.Coordinates.left
+                );
+              } else if (TopLeft.OnScreen) {
+                SetElementPosition(
+                  document.getElementById("Scaffoly-Defcard"),
+                  TopLeft.Coordinates.top,
+                  TopLeft.Coordinates.left
+                );
               }
             }
           });

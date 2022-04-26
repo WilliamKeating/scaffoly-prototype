@@ -58,15 +58,19 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     sendResponse({ user: firebase.auth().currentUser });
   }
   if (request.user == "refresh") {
-    firebase
-      .auth()
-      .currentUser.getIdToken(true)
-      .then(function (idToken) {
-        sendResponse({ token: idToken });
-      })
-      .catch(function (error) {
-        sendResponse({ error: error });
-      });
+    if (firebase.auth().currentUser != null) {
+      firebase
+        .auth()
+        .currentUser.getIdToken(true)
+        .then(function (idToken) {
+          sendResponse({ token: idToken });
+        })
+        .catch(function (error) {
+          sendResponse({ error: error });
+        });
+    } else {
+      sendResponse({ token: null });
+    }
     return true;
   }
 });

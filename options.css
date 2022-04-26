@@ -1,5 +1,5 @@
 @import "boilerplate.css";
 .setting-slider {
-  accent-color: var(--brand-blue);
+  /* accent-color: var(--brand-blue); */
   width: 20rem;
 }
