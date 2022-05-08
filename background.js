@@ -68,15 +68,15 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     utterances.forEach((utterance, index, utterances) => {
       //refresh prams between chunks
       chrome.storage.local.get(["tts"], function (result) {
-        let ttsVoice = result.tts.voice;
-        let ttsSpeed = result.tts.speed;
+        const ttsVoice = result.tts.voice;
+        const ttsRate = result.tts.rate;
         if (ttsVoice == "Auto select") {
           ttsVoice = null;
         }
         chrome.tts.speak(utterance, {
           enqueue: true, //enqueue makes sure they speak in order
           voiceName: ttsVoice,
-          rate: ttsSpeed,
+          rate: ttsRate,
           onEvent: function (event) {
             console.log(
               "Event " + event.type + " at position " + event.charIndex
@@ -328,5 +328,5 @@ chrome.runtime.onInstalled.addListener(function (details) {
   chrome.tts.getVoices(function (voices) {
     console.log(voices);
   });
-  chrome.storage.local.set({ tts: { voice: "Auto select", speed: 1.0 } });
+  chrome.storage.local.set({ tts: { voice: "Auto select", rate: 1 } });
 });

@@ -9,6 +9,7 @@ input[type="color"] {
   border: none;
   width: 2rem;
   height: 2rem;
+  padding: none;
 }
 input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 0;
