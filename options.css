@@ -3,3 +3,22 @@
   /* accent-color: var(--brand-blue); */
   width: 20rem;
 }
+/*/ Color input stuff*/
+input[type="color"] {
+  -webkit-appearance: none;
+  border: none;
+  width: 2rem;
+  height: 2rem;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+  border: none;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
+}
+.wh-color-input {
+  background: none;
+}
+/* End color input stuff */
