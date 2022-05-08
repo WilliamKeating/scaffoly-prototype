@@ -152,7 +152,16 @@ function InsertElementViaShadowRoot(element, elementId) {
   } else {
     root.innerHTML = element;
   }
+  //Return the Shadow root Node so that complex serries of reference ids to penetrate the shadow root not necessary
   return document.getElementById(elementId).shadowRoot;
+}
+function showTemplateContent(id, rootNode, targetNode) {
+  var template = rootNode.getElementById(id);
+  const clone = template.content.cloneNode(true);
+  if (!targetNode instanceof HTMLElement) {
+    document.getElementById(targetNode);
+  }
+  targetNode.appendChild(clone);
 }
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   //STT listeners
@@ -462,21 +471,23 @@ function addDefinitionPopup() {
               window.addEventListener("scroll", removeDefinitionPopup);
               window.addEventListener("resize", removeDefinitionPopup);
               if (definition.title == "No Definitions Found") {
-                card.innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
-                  <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
-                  <div
-                    id="Scaffoly-Defcard-footer-logo"
-                    width="20.4505 px"
-                    height="20.4773 px"
-                    class="inline"
-                  >
-                    <img
-                      src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
-                      width="20.4505 px"
-                      height="20.4773 px"
-                    />
-                  </div>
-                  </div>`;
+                card.innerHTML = "";
+                showTemplateContent("NoDefinitionFound", cardRoot, card);
+                // card.innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
+                //   <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
+                //   <div
+                //     id="Scaffoly-Defcard-footer-logo"
+                //     width="20.4505 px"
+                //     height="20.4773 px"
+                //     class="inline"
+                //   >
+                //     <img
+                //       src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
+                //       width="20.4505 px"
+                //       height="20.4773 px"
+                //     />
+                //   </div>
+                //   </div>`;
                 card.style.width = "auto";
               } else {
                 definition[0].meanings.forEach((item, index) => {

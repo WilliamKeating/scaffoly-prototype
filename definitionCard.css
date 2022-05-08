@@ -1,11 +1,14 @@
 #Scaffoly-Defcard {
   all: initial;
   padding: 10px;
-  border-radius: 16.222px;
+  border-radius: 1rem;
   background: #ffffff;
   box-shadow: 7.0973px 7.0973px 20px #000000;
   width: 318.6667px;
   /*height: 186.4113px;*/
+}
+.small-card-padding {
+  padding: 0.25rem;
 }
 #Scaffoly-Defcard-word {
   font-size: 24px;

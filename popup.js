@@ -1,6 +1,9 @@
 function userStatus() {
   if (navigator.onLine) {
     //Does not detect weather there is internet just if wifi is connected
+    chrome.tabs.query({ currentWindow: true, active: true }, function (tabs) {
+      //alert(tabs[0].url);
+    });
     chrome.runtime.sendMessage({ user: "refresh" }, (response) => {
       chrome.runtime.sendMessage({ user: "status" }, function (response) {
         console.log("user status");
