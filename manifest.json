@@ -52,7 +52,7 @@
     {
       "matches": ["http://*/*", "https://*/*"],
       "run_at": "document_idle",
-      "js": ["Readability.min.js", "contentScript.js"],
+      "js": ["contentScript.js"],
       "css": ["contentScript.css"]
     }
   ],

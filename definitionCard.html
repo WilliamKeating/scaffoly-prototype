@@ -1,4 +1,11 @@
-<link
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scaffoly Definition Popup</title>
+  <link
       rel="stylesheet"
       type="text/css"
       href="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/definitionCard.css"
@@ -7,56 +14,70 @@
       type="text/javascript"
       src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/definitionCard.js"
     ></script>
-    <!--<link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
-      rel="stylesheet"
-    />-->
-  </head>
-    <div id="Scaffoly-Defcard">
+</head>
+<body>
+  <template id="NoDefFound">
+    <div id="Scaffoly-Defcard-footer" class="Tpadding-10">
+      <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
+      <div
+        id="Scaffoly-Defcard-footer-logo"
+        width="20.4505 px"
+        height="20.4773 px"
+        class="inline"
+      >
+        <img
+          src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
+          width="20.4505 px"
+          height="20.4773 px"
+        />
+      </div>
+      </div>
+  </template>
+  <div id="Scaffoly-Defcard">
+    <div>
+      <a id="Scaffoly-Defcard-word" class="inline"></a>
+      <div
+        id="Scaffoly-Defcard-audio"
+        width="27.2579 px"
+        height="27.2579 px"
+        class="inline"
+      >
+        <audio
+          id="defAudio"
+          src=""
+          preload="auto"
+        ></audio>
+        <button id="defButton">
+          <img
+            src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/definition-speaker-button.svg"
+            width="27.2579 px"
+            height="27.2579 px"
+          />
+        </button>
+      </div>
+    </div>
+    <div id="Scaffoly-Defcard-pronunciation" class="Tpadding-1"></div>
+    <div id="Scaffoly-Defcard-Definition">
+    </div>
+    <div id="Scaffoly-Defcard-footer" class="Tpadding-10">
       <div>
-        <a id="Scaffoly-Defcard-word" class="inline"></a>
-        <div
-          id="Scaffoly-Defcard-audio"
-          width="27.2579 px"
-          height="27.2579 px"
-          class="inline"
-        >
-          <audio
-            id="defAudio"
-            src=""
-            preload="auto"
-          ></audio>
-          <button id="defButton">
-            <img
-              src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/definition-speaker-button.svg"
-              width="27.2579 px"
-              height="27.2579 px"
-            />
-          </button>
-        </div>
-      </div>
-      <div id="Scaffoly-Defcard-pronunciation" class="Tpadding-1"></div>
-      <div id="Scaffoly-Defcard-Definition">
-      </div>
-      <div id="Scaffoly-Defcard-footer" class="Tpadding-10">
-        <div>
-        <div
-          id="Scaffoly-Defcard-footer-logo"
+      <div
+        id="Scaffoly-Defcard-footer-logo"
+        width="20.4505 px"
+        height="20.4773 px"
+        class="inline"
+      >
+        <img
+          src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
           width="20.4505 px"
           height="20.4773 px"
           class="inline"
-        >
-          <img
-            src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
-            width="20.4505 px"
-            height="20.4773 px"
-            class="inline"
-          />
-        </div>
-        <div id="Scaffoly-Defcard-footer-source" class="font-11 inline gray">
-          Definition by Wiktionary
-        </div>
+        />
+      </div>
+      <div id="Scaffoly-Defcard-footer-source" class="font-11 inline gray">
+        Definition by Wiktionary
       </div>
     </div>
+  </div>
+</body>
+</html>

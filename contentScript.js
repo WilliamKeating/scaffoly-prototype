@@ -45,11 +45,6 @@ function stt_ui() {
     document.getElementById("sttClose_button").remove();
   } else {
     var btn = document.createElement("button");
-    if (document.getElementById("body") != null) {
-      document.getElementById("body").appendChild(btn);
-    } else {
-      document.body.appendChild(btn);
-    }
     btn.type = "button";
     btn.id = "stt_button";
     btn.style.position = "fixed";
@@ -58,9 +53,9 @@ function stt_ui() {
     btn.style.borderRadius = "50%";
     btn.style.border = "none";
     btn.style.padding = "0px";
-    btn.style.lineHeight = "17.5px";
     btn.style.right = "100px";
     btn.style.top = "160px";
+    btnShadowRoot = InsertElementViaShadowRoot(btn, "scaffoly-stt-root");
     //btn.style.backgroundColor = "#8ee4af";
     btn.innerHTML =
       "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' style='z-index: 2147483642;' />";
@@ -143,6 +138,22 @@ function insertTextIntoTextBox(text) {
   //read/write text function unfocus text box so I refocus
   oldActiveElement.focus();
 }
+function InsertElementViaShadowRoot(element, elementId) {
+  //Allows elements to be inserted without being affected by site styling returns the shadow root so it can be accessed easily
+  let host = document.createElement("div");
+  host.className = "scaffoly-extension-div";
+  host.id = elementId;
+  document.body.insertAdjacentElement("afterend", host);
+  host = document.getElementById(elementId);
+  let root = host.attachShadow({ mode: "open" });
+  //If element is an HTMLElement(preferred) append if its plane text use inner html
+  if (element instanceof HTMLElement) {
+    root.appendChild(element);
+  } else {
+    root.innerHTML = element;
+  }
+  return document.getElementById(elementId).shadowRoot;
+}
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   //STT listeners
   if (request.transcript) {
@@ -182,9 +193,9 @@ function startWordHighlighting(color) {
   // If important, do this https://web.archive.org/web/20160401052004/www.vinylfox.com/forwarding-mouse-events-through-layers/
 
   // Make sure the highlight is in the tree
-  //rootNode.append(highlight);
-  console.log(highlight);
-  rootNode.insertAdjacentElement("afterend", highlight);
+  //Put into shadow root then get reference again
+  highlighterShadowRoot = InsertElementViaShadowRoot(highlight);
+  highlight = highlighterShadowRoot.getElementById("Scaffoly-Highlighter");
   // Track + Cache mouse position
   let mousePosition = [0, 0];
   // function updateMousePosition(e) {}
@@ -433,8 +444,10 @@ function addDefinitionPopup() {
         fetch(chrome.runtime.getURL("/definitionCard.html"))
           .then((r) => r.text())
           .then((html) => {
-            document.body.insertAdjacentHTML("afterend", html);
-            let card = document.getElementById("Scaffoly-Defcard");
+            let cardRoot = InsertElementViaShadowRoot(html, "Scaffoly-Defcard");
+            let card = cardRoot.getElementById("Scaffoly-Defcard");
+            // document.body.insertAdjacentHTML("afterend", html);
+            // let card = document.getElementById("Scaffoly-Defcard");
             const oRange = selection.getRangeAt(0);
             const oRect = oRange.getBoundingClientRect();
             console.log(oRect);
@@ -449,9 +462,7 @@ function addDefinitionPopup() {
               window.addEventListener("scroll", removeDefinitionPopup);
               window.addEventListener("resize", removeDefinitionPopup);
               if (definition.title == "No Definitions Found") {
-                document.getElementById(
-                  "Scaffoly-Defcard"
-                ).innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
+                card.innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
                   <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
                   <div
                     id="Scaffoly-Defcard-footer-logo"
@@ -466,8 +477,7 @@ function addDefinitionPopup() {
                     />
                   </div>
                   </div>`;
-                document.getElementById("Scaffoly-Defcard").style.width =
-                  "auto";
+                card.style.width = "auto";
               } else {
                 definition[0].meanings.forEach((item, index) => {
                   definition[0].meanings[index].definitions.forEach(
@@ -511,7 +521,7 @@ function addDefinitionPopup() {
                     ) {
                       if (request.convertedUrl) {
                         //replace the link with the base 64 data link from background
-                        document.getElementById("defAudio").src =
+                        cardRoot.getElementById("defAudio").src =
                           request.convertedUrl;
                       }
                     });
@@ -519,10 +529,10 @@ function addDefinitionPopup() {
                       encodeWebToBase64: audio,
                     });
                   } else {
-                    document.getElementById("defAudio").src = audio;
+                    cardRoot.getElementById("defAudio").src = audio;
                   }
                 });
-                document.getElementById("defButton").onclick = () => {
+                cardRoot.getElementById("defButton").onclick = () => {
                   document
                     .getElementById("defAudio")
                     .play()
@@ -537,22 +547,22 @@ function addDefinitionPopup() {
                       );
                     });
                 };
-                document.getElementById("Scaffoly-Defcard-word").innerText =
+                cardRoot.getElementById("Scaffoly-Defcard-word").innerText =
                   definition[0].word;
-                document.getElementById("Scaffoly-Defcard-word").href =
+                cardRoot.getElementById("Scaffoly-Defcard-word").href =
                   definition[0].sourceUrls[0];
-                document.getElementById(
+                cardRoot.getElementById(
                   "Scaffoly-Defcard-pronunciation"
                 ).innerText = definition[0].phonetic;
                 if (definition[0].meanings.length > 1) {
                   if (definition[0].meanings[0].definitions.length >= 3) {
                     // If there are multiple parts of speech but one part of speech has at least 3 definitions (Means you have 3 definitions for one part of speech)
-                    document.getElementById(
+                    cardRoot.getElementById(
                       "Scaffoly-Defcard-Definition"
                     ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
                     i = 0;
                     while (i < 3) {
-                      document.getElementById(
+                      cardRoot.getElementById(
                         "Scaffoly-Defcard-Definition"
                       ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
                         <div>
@@ -573,10 +583,10 @@ function addDefinitionPopup() {
                     // If there are multiple parts of speech but one part of speech does not have more than 3 definitions (means that you have defionions for two parts of spech)
                     i = 0;
                     while (i < 2) {
-                      document.getElementById(
+                      cardRoot.getElementById(
                         "Scaffoly-Defcard-Definition"
                       ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[i].partOfSpeech} </div>`;
-                      document.getElementById(
+                      cardRoot.getElementById(
                         "Scaffoly-Defcard-Definition"
                       ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
                       <div>
@@ -596,12 +606,12 @@ function addDefinitionPopup() {
                   }
                 } else {
                   // If there is only one part of speech (means that you will only have definitions for one part of spech[up to 3 definitions])
-                  document.getElementById(
+                  cardRoot.getElementById(
                     "Scaffoly-Defcard-Definition"
                   ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
                   i = 0;
                   while (i < 3) {
-                    document.getElementById(
+                    cardRoot.getElementById(
                       "Scaffoly-Defcard-Definition"
                     ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
                       <div>
@@ -620,8 +630,7 @@ function addDefinitionPopup() {
                   }
                 }
               }
-              function TryPosition(oRect, elementId, position, offSet) {
-                const element = document.getElementById(elementId);
+              function TryPosition(oRect, element, position, offSet) {
                 let result = {
                   OnScreen: null,
                   Coordinates: { top: null, left: null },
@@ -715,57 +724,40 @@ function addDefinitionPopup() {
                   return false;
                 }
               }
-
-              const BottomRight = TryPosition(
-                oRect,
-                "Scaffoly-Defcard",
-                "BottomRight",
-                5
-              );
-              const BottomLeft = TryPosition(
-                oRect,
-                "Scaffoly-Defcard",
-                "BottomLeft",
-                5
-              );
-              const TopRight = TryPosition(
-                oRect,
-                "Scaffoly-Defcard",
-                "TopRight",
-                5
-              );
-              const TopLeft = TryPosition(
-                oRect,
-                "Scaffoly-Defcard",
-                "TopLeft",
-                5
-              );
-              console.log(TopLeft, TopRight, BottomRight, BottomLeft);
-              if (BottomRight.OnScreen) {
-                SetElementPosition(
-                  document.getElementById("Scaffoly-Defcard"),
-                  BottomRight.Coordinates.top,
-                  BottomRight.Coordinates.left
-                );
-              } else if (BottomLeft.OnScreen) {
-                SetElementPosition(
-                  document.getElementById("Scaffoly-Defcard"),
-                  BottomLeft.Coordinates.top,
-                  BottomLeft.Coordinates.left
-                );
-              } else if (TopRight.OnScreen) {
-                SetElementPosition(
-                  document.getElementById("Scaffoly-Defcard"),
-                  TopRight.Coordinates.top,
-                  TopRight.Coordinates.left
-                );
-              } else if (TopLeft.OnScreen) {
-                SetElementPosition(
-                  document.getElementById("Scaffoly-Defcard"),
-                  TopLeft.Coordinates.top,
-                  TopLeft.Coordinates.left
-                );
-              }
+              console.log(card);
+              //Postion is wrong because css does not load fast enough so height is off quick hack timeout fix later
+              setTimeout(() => {
+                const BottomRight = TryPosition(oRect, card, "BottomRight", 5);
+                const BottomLeft = TryPosition(oRect, card, "BottomLeft", 5);
+                const TopRight = TryPosition(oRect, card, "TopRight", 5);
+                const TopLeft = TryPosition(oRect, card, "TopLeft", 5);
+                console.log(TopLeft, TopRight, BottomRight, BottomLeft);
+                if (BottomRight.OnScreen) {
+                  SetElementPosition(
+                    card,
+                    BottomRight.Coordinates.top,
+                    BottomRight.Coordinates.left
+                  );
+                } else if (BottomLeft.OnScreen) {
+                  SetElementPosition(
+                    card,
+                    BottomLeft.Coordinates.top,
+                    BottomLeft.Coordinates.left
+                  );
+                } else if (TopRight.OnScreen) {
+                  SetElementPosition(
+                    card,
+                    TopRight.Coordinates.top,
+                    TopRight.Coordinates.left
+                  );
+                } else if (TopLeft.OnScreen) {
+                  SetElementPosition(
+                    card,
+                    TopLeft.Coordinates.top,
+                    TopLeft.Coordinates.left
+                  );
+                }
+              }, 250);
             }
           });
       });
