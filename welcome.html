@@ -21,12 +21,29 @@
   </head>
   <body>
     <nav></nav>
-    <div class="slide1">
+    <!-- <div class="slide1">
       <div class="contentCenter mlAuto mrAuto">
         <h2 class="Roboto-light grey inline">Welcome to</h2>
         <img src="images/logo.svg" class="logo inline" />
       </div>
+    </div> -->
+    <img src="images/logo.svg" class="logo inline" />
+    <div style="background-color: lightgray; z-index: 1 ; border-radius: 20px;">
+      <h1>Please except the permissions to allow the extension to function</h1>
+      <img id="permissionStatusImg">
+      <div class="flex">
+      <div class="">
+      <img id="microphoneImg">
+      <h2>Microphone permissions</h2>
+      <h3>We only access your microphone while you are actively using speech to text.</h3>
+      </div>
+    <div class="">
+      <img id="clipboardImg">
+      <h2>Clipboard permissions</h2>
+      <h3>Your clipboard is only used to move text into teaboxes on websites you visit when using speech to text. We never access any personal information.</h3>
     </div>
+    </div>
+  </div>
     <img src="images/Welcome/colorBlob.svg" class="colorBlob" />
     <footer></footer>
   </body>

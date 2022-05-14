@@ -155,14 +155,37 @@ function InsertElementViaShadowRoot(element, elementId) {
   //Return the Shadow root Node so that complex serries of reference ids to penetrate the shadow root not necessary
   return document.getElementById(elementId).shadowRoot;
 }
-function showTemplateContent(id, rootNode, targetNode) {
-  var template = rootNode.getElementById(id);
+function showTemplateContent(id, cloneNode, targetNode, variables) {
+  const template = cloneNode.getElementById(id);
   const clone = template.content.cloneNode(true);
+  if (variables) {
+    injectViaDataAttributes(clone, variables);
+  }
   if (!targetNode instanceof HTMLElement) {
     document.getElementById(targetNode);
   }
   targetNode.appendChild(clone);
 }
+function injectViaDataAttributes(rootNode, variables) {
+  const DATA_ATTRIBUTE = "data-scaffoly-part";
+  //Loop over every data variable we are replacing with content
+  Object.keys(variables).forEach((dataAttributeKey) => {
+    //If there are multiple of the same component loop over each of them
+    rootNode
+      .querySelectorAll(`[${DATA_ATTRIBUTE}=${dataAttributeKey}]`)
+      .forEach((element, index) => {
+        //Replace the innerText of the element based on the variable if there are multiple of the same component the various values they should be replaced with will be in an ordered list
+        element.innerText = variables[dataAttributeKey][index];
+      });
+  });
+  return rootNode;
+}
+// function makeHTMLElement (object) {
+//   if (!object instanceof HTMLElement) {
+//     document.getElementById(object)
+//   }
+//   return object;
+// }
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   //STT listeners
   if (request.transcript) {
@@ -472,22 +495,11 @@ function addDefinitionPopup() {
               window.addEventListener("resize", removeDefinitionPopup);
               if (definition.title == "No Definitions Found") {
                 card.innerHTML = "";
-                showTemplateContent("NoDefinitionFound", cardRoot, card);
-                // card.innerHTML = `<div id="Scaffoly-Defcard-footer" class="Tpadding-10">
-                //   <div id="Scaffoly-Defcard-footer-source" class="font-11 inline "> No definitions found.</div>
-                //   <div
-                //     id="Scaffoly-Defcard-footer-logo"
-                //     width="20.4505 px"
-                //     height="20.4773 px"
-                //     class="inline"
-                //   >
-                //     <img
-                //       src="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/Def-logo.svg"
-                //       width="20.4505 px"
-                //       height="20.4773 px"
-                //     />
-                //   </div>
-                //   </div>`;
+                showTemplateContent(
+                  "NoDefinitionFound-template",
+                  cardRoot,
+                  card
+                );
                 card.style.width = "auto";
               } else {
                 definition[0].meanings.forEach((item, index) => {
@@ -736,7 +748,7 @@ function addDefinitionPopup() {
                 }
               }
               console.log(card);
-              //Postion is wrong because css does not load fast enough so height is off quick hack timeout fix later
+              //Position is wrong because css does not load fast enough so height is off quick hack timeout fix later
               setTimeout(() => {
                 const BottomRight = TryPosition(oRect, card, "BottomRight", 5);
                 const BottomLeft = TryPosition(oRect, card, "BottomLeft", 5);
