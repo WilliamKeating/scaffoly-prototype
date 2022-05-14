@@ -327,6 +327,12 @@ chrome.runtime.onInstalled.addListener(function (details) {
   chrome.storage.local.set({ wh: { status: false, color: "#FFFF00" } });
   chrome.tts.getVoices(function (voices) {
     console.log(voices);
+    chrome.storage.local.set({ tts: { voice: "Auto select", rate: 1 } });
+    //If Google voice is option on install change to that instead of system auto select
+    voices.forEach((voice) => {
+      if (voice.voiceName === "Google US English") {
+        chrome.storage.local.set({ tts: { voice: voice.voiceName, rate: 1 } });
+      }
+    });
   });
-  chrome.storage.local.set({ tts: { voice: "Auto select", rate: 1 } });
 });
