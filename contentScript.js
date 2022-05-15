@@ -131,6 +131,9 @@ function insertTextIntoTextBox(text) {
 }
 function InsertElementViaShadowRoot(elements, elementId) {
   //Allows elements to be inserted without being affected by site styling returns the shadow root so it can be accessed easily
+  if (!Array.isArray(elements)) {
+    elements = [elements];
+  }
   let host = document.createElement("div");
   host.className = "scaffoly-extension-div";
   host.id = elementId;
