@@ -1,24 +1,10 @@
-// class ScaffolyDefinitionCard extends HTMLElement {
-//   constructor() {
-//     // Always call super first in constructor
-//     super();
-//     // Create a shadow root
-//     this.attachShadow({ mode: "open" }); // sets and returns 'this.shadowRoot'
-//     const linkElem = document.createElement("link");
-//   }
-// }
-// window.customElements.define(
-//   "scaffoly-definition-card",
-//   ScaffolyDefinitionCard
-// );
-// const elm = document.createElement("scaffoly-definition-card");
-// document.body.insertAdjacentElement("afterend", elm);
-
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.status == "inSync") {
     sendResponse({ code: 200 });
   }
 });
+let STT_BUTTON = null;
+let STT_CLOSE_BUTTON;
 function stt_start() {
   chrome.runtime.sendMessage({ stt: "start" }, function (response) {
     if (response.status == "on") {
@@ -29,20 +15,20 @@ function stt_start() {
   });
 }
 function recognition_start() {
-  document.getElementById("stt_button").innerHTML =
-    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphoneActive.svg' height='100' width='100' style='z-index: 2147483642;' />";
+  STT_BUTTON.innerHTML =
+    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphoneActive.svg' height='100' width='100' />";
 }
 function recognition_end() {
-  document.getElementById("stt_button").innerHTML =
-    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' style='z-index: 2147483642;' />";
+  STT_BUTTON.innerHTML =
+    "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' />";
 }
 function recognition_error(error) {
   alert("Speech recognition error detected: " + error);
 }
 function stt_ui() {
-  if (document.getElementById("stt_button") != null) {
-    document.getElementById("stt_button").remove();
-    document.getElementById("sttClose_button").remove();
+  if (STT_BUTTON != null) {
+    document.getElementById("scaffoly-stt-root").remove();
+    STT_BUTTON = null;
   } else {
     var btn = document.createElement("button");
     btn.type = "button";
@@ -55,15 +41,8 @@ function stt_ui() {
     btn.style.padding = "0px";
     btn.style.right = "100px";
     btn.style.top = "160px";
-    btnShadowRoot = InsertElementViaShadowRoot(btn, "scaffoly-stt-root");
-    //btn.style.backgroundColor = "#8ee4af";
-    btn.innerHTML =
-      "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' style='z-index: 2147483642;' />";
-    document
-      .getElementById("stt_button")
-      .addEventListener("click", function () {
-        stt_start();
-      });
+    btn.style.zIndex = "2147483642";
+    STT_BUTTON = btn;
     var btn = document.createElement("button");
     if (document.getElementById("body") != null) {
       document.getElementById("body").appendChild(btn);
@@ -78,17 +57,29 @@ function stt_ui() {
     btn.style.borderRadius = "50%";
     btn.style.border = "none";
     btn.style.padding = "0px";
+    btn.style.zIndex = "2147483643";
     btn.style.lineHeight = "17.5px";
     btn.style.right = "100px";
     btn.style.top = "160px";
+    STT_CLOSE_BUTTON = btn;
+    btnShadowRoot = InsertElementViaShadowRoot(
+      [STT_BUTTON, STT_CLOSE_BUTTON],
+      "scaffoly-stt-root"
+    );
+    //btn.style.backgroundColor = "#8ee4af";
+
+    STT_BUTTON.innerHTML =
+      "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/microphone.svg' height='100' width='100' />";
+    STT_BUTTON.addEventListener("click", function () {
+      stt_start();
+    });
+
     //btn.style.backgroundColor = "#8ee4af";
     btn.innerHTML =
       "<img src='chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/images/closeButton.svg' height='20' width='20' />";
-    document
-      .getElementById("sttClose_button")
-      .addEventListener("click", function () {
-        stt_ui();
-      });
+    STT_CLOSE_BUTTON.addEventListener("click", function () {
+      stt_ui();
+    });
   }
 }
 //Workaround to read and write text without permission uses execCommand which is deprecated
@@ -138,7 +129,7 @@ function insertTextIntoTextBox(text) {
   //read/write text function unfocus text box so I refocus
   oldActiveElement.focus();
 }
-function InsertElementViaShadowRoot(element, elementId) {
+function InsertElementViaShadowRoot(elements, elementId) {
   //Allows elements to be inserted without being affected by site styling returns the shadow root so it can be accessed easily
   let host = document.createElement("div");
   host.className = "scaffoly-extension-div";
@@ -146,12 +137,15 @@ function InsertElementViaShadowRoot(element, elementId) {
   document.body.insertAdjacentElement("afterend", host);
   host = document.getElementById(elementId);
   let root = host.attachShadow({ mode: "open" });
-  //If element is an HTMLElement(preferred) append if its plane text use inner html
-  if (element instanceof HTMLElement) {
-    root.appendChild(element);
-  } else {
-    root.innerHTML = element;
-  }
+  //If list of multiple elements
+  elements.forEach((element) => {
+    //If element is an HTMLElement(preferred) append if its plane text use inner html
+    if (element instanceof HTMLElement) {
+      root.appendChild(element);
+    } else {
+      root.innerHTML += element;
+    }
+  });
   //Return the Shadow root Node so that complex serries of reference ids to penetrate the shadow root not necessary
   return document.getElementById(elementId).shadowRoot;
 }
