@@ -2,8 +2,8 @@
   all: initial;
   padding: 10px;
   border-radius: 1rem;
-  background: #ffffff;
-  box-shadow: 7.0973px 7.0973px 20px #000000;
+  background: white;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   width: 318.6667px;
   /*height: 186.4113px;*/
 }
