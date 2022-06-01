@@ -17,9 +17,25 @@
     />
 
     <script src="welcome.js"></script>
-    <link rel="stylesheet" type="text/css" href="welcome.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brandBlue: "#7eb9ed",
+              brandGreen: "#73e9dd",
+              brandPurple: "#8b85ff",
+              brandDark: "#232140",
+              brandDarkLight: "#58595b",
+              brandLight: "#f1f2f2",
+            },
+          },
+        },
+      };
+    </script>
   </head>
-  <body>
+  <body class="">
     <nav></nav>
     <!-- <div class="slide1">
       <div class="contentCenter mlAuto mrAuto">
@@ -27,24 +43,46 @@
         <img src="images/logo.svg" class="logo inline" />
       </div>
     </div> -->
-    <img src="images/logo.svg" class="logo inline" />
-    <div style="background-color: lightgray; z-index: 1 ; border-radius: 20px;">
-      <h1>Please except the permissions to allow the extension to function</h1>
-      <img id="permissionStatusImg">
-      <div class="flex">
-      <div class="">
-      <img id="microphoneImg">
-      <h2>Microphone permissions</h2>
-      <h3>We only access your microphone while you are actively using speech to text.</h3>
-      </div>
     <div class="">
-      <img id="clipboardImg">
-      <h2>Clipboard permissions</h2>
-      <h3>Your clipboard is only used to move text into teaboxes on websites you visit when using speech to text. We never access any personal information.</h3>
+      <img
+        src="images/logo.svg"
+        class="fixed w-1/4 top-10 left-10 select-none"
+      />
+      <img
+        src="images/Welcome/colorBlob.svg"
+        class="fixed w-[calc(25%+5rem)] -bottom-10 -left-10 select-none"
+      />
+      <div class="row-span-2 col-span-2 rounded-md">
+        <h1 class="font-sans text-3xl m-8">
+          Please except the permissions to allow the extension to function
+        </h1>
+        <div class="grid grid-cols-2 text-center">
+          <div>
+            <img
+              class="bg-gray-400 m-4 select-none h-1/3 p-8 mx-auto rounded-full"
+              src="images/Welcome/tempMic.svg"
+            />
+            <h2 class="text-2xl m-4">Microphone permissions</h2>
+            <h3 class="m-4">
+              We only access your microphone while you are actively using speech
+              to text.
+            </h3>
+          </div>
+          <div class="">
+            <img
+              class="bg-gray-400 h-1/3 p-8 select-none mx-auto rounded-full m-4"
+              src="images/Welcome/tempMic.svg"
+            />
+            <h2 class="text-2xl m-4">Clipboard permissions</h2>
+            <h3 class="m-4">
+              Your clipboard is only used to move text into teaboxes on websites
+              you visit when using speech to text. We never access any personal
+              information.
+            </h3>
+          </div>
+        </div>
+      </div>
     </div>
-    </div>
-  </div>
-    <img src="images/Welcome/colorBlob.svg" class="colorBlob" />
     <footer></footer>
   </body>
 </html>
