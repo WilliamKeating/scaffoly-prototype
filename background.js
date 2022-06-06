@@ -9,10 +9,9 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
           console.log(response);
           try {
             if (response.code == 200) {
-              chrome.runtime.sendMessage(
-                { inSync: 200 },
-                function (response) {}
-              );
+              chrome.runtime.sendMessage({ inSync: 200 }, function (
+                response
+              ) {});
             }
           } catch (error) {
             chrome.runtime.sendMessage({ inSync: 400 }, function (response) {});
@@ -84,20 +83,18 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
             if (event.type == "error") {
               console.log("Error: " + event.errorMessage);
               speechStatus = "notSpeaking";
-              chrome.runtime.sendMessage(
-                { tts: "end" },
-                function (response) {}
-              );
+              chrome.runtime.sendMessage({ tts: "end" }, function (
+                response
+              ) {});
             }
             if (event.type == "end") {
               console.log(index == utterances.length - 1);
               if (index == utterances.length - 1) {
                 speechStatus = "notSpeaking";
                 console.log(speechStatus);
-                chrome.runtime.sendMessage(
-                  { tts: "end" },
-                  function (response) {}
-                );
+                chrome.runtime.sendMessage({ tts: "end" }, function (
+                  response
+                ) {});
               }
             }
           },
@@ -110,34 +107,29 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     function first() {
       code = "test";
       chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-        chrome.tabs.sendMessage(
-          tabs[0].id,
-          { TTS: "getSelection" },
-          function (response) {
-            console.log(response.selection);
-            selection = response.selection;
-            chrome.tts.isSpeaking(function (speaking) {
-              if (speaking) {
-                chrome.tts.stop();
-              }
-            });
-            if (selection == "") {
-              alert(
-                "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are getting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
-              );
-              chrome.runtime.sendMessage(
-                { tts: "end" },
-                function (response) {}
-              );
-              console.log("2");
-              code = 400;
-            } else {
-              startTTS(selection);
-              console.log("2");
-              code = 200;
+        chrome.tabs.sendMessage(tabs[0].id, { TTS: "getSelection" }, function (
+          response
+        ) {
+          console.log(response.selection);
+          selection = response.selection;
+          chrome.tts.isSpeaking(function (speaking) {
+            if (speaking) {
+              chrome.tts.stop();
             }
+          });
+          if (selection == "") {
+            alert(
+              "Dyslexia.ml can not detect any highlighted text. Please highlight text to have Dyslexia.ml read it. If you are getting this error and text is highlighted Dyslexia.ml may not be compatible with this website."
+            );
+            chrome.runtime.sendMessage({ tts: "end" }, function (response) {});
+            console.log("2");
+            code = 400;
+          } else {
+            startTTS(selection);
+            console.log("2");
+            code = 200;
           }
-        );
+        });
       });
     }
     first();
@@ -233,63 +225,6 @@ chrome.contextMenus.create({
   title: "Get definition",
   contexts: ["all"],
 });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.df == "status")
-//     chrome.storage.local.get(["df"], function (result) {
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.wh == "status")
-//     chrome.storage.local.get(["wh"], function (result) {
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.def == "status")
-//     chrome.storage.local.get(["def"], function (result) {
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.wh_color == "status")
-//     chrome.storage.local.get(["wh_color"], function (result) {
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.df_font == "status")
-//     chrome.storage.local.get(["df_font"], function (result) {
-//       console.log(result);
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.df != "status")
-//     chrome.storage.local.set({ df: request.df }, function (result) {
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.wh != "status")
-//     chrome.storage.local.set({ wh: request.wh }, function (result) {
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
-// chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-//   if (request.def != "status")
-//     chrome.storage.local.set({ def: request.def }, function (result) {
-//       sendResponse({ data: result });
-//     });
-//   return true;
-// });
 function urlToBase64(url, callback) {
   var xhr = new XMLHttpRequest();
   xhr.onload = function () {
