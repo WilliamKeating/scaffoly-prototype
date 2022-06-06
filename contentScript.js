@@ -223,7 +223,10 @@ function startWordHighlighting(color) {
 
   // Make sure the highlight is in the tree
   //Put into shadow root then get reference again
-  highlighterShadowRoot = InsertElementViaShadowRoot(highlight);
+  highlighterShadowRoot = InsertElementViaShadowRoot(
+    highlight,
+    "Scaffoly-Highlighter-Shadow-Root"
+  );
   highlight = highlighterShadowRoot.getElementById("Scaffoly-Highlighter");
   // Track + Cache mouse position
   let mousePosition = [0, 0];
@@ -376,7 +379,7 @@ function updateWordHighlighting(status, color) {
   }
 }
 function stopWordHighlighting() {
-  removeElement("Scaffoly-Highlighter");
+  removeElement("Scaffoly-Highlighter-Shadow-Root");
   //rootNode.removeEventListener("mousemove", MouseMoveHandle);
   window.clearInterval(intervalId);
 }
