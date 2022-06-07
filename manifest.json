@@ -13,7 +13,8 @@
     "ttsEngine",
     "tts",
     "clipboardWrite",
-    "clipboardRead"
+    "clipboardRead",
+    "contentSettings"
   ],
   "web_accessible_resources": [
     "images/*",

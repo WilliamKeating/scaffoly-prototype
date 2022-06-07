@@ -1,3 +1,33 @@
+// // function microphonePermissions(url, status)
+// //   chrome.contentSettings.microphone.get({ primaryUrl: url }, function (
+// //     details
+// //   ) {
+// //     console.log(details);
+// //     chrome.contentSettings.microphone.set({primaryUrl: url, setting: details.setting == "allow"})
+// // });
+// //window.location.origin + "/*"
+//Clear permissions at background script start and on offload
+// chrome.contentSettings.microphone.set({
+//   primaryPattern: "https://www.w3schools.com/*",
+//   setting: "ask",
+// });
+// chrome.contentSettings.microphone.get(
+//   { primaryUrl: "https://www.w3schools.com/js/js_window_location.asp" },
+//   function (details) {
+//     console.log(details);
+//   }
+// );
+// chrome.contentSettings.microphone.set({
+//   primaryPattern: "https://www.w3schools.com/*",
+//   setting: "allow",
+// });
+// chrome.contentSettings.microphone.get(
+//   { primaryUrl: "https://www.w3schools.com/js/js_window_location.asp" },
+//   function (details) {
+//     console.log(details);
+//   }
+// );
+
 //Tests to see if current content script is loaded on page
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.status == "inSync") {
