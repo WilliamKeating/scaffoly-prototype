@@ -177,12 +177,6 @@ function injectViaDataAttributes(rootNode, variables) {
   });
   return rootNode;
 }
-// function makeHTMLElement (object) {
-//   if (!object instanceof HTMLElement) {
-//     document.getElementById(object)
-//   }
-//   return object;
-// }
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   //STT listeners
   if (request.transcript) {
@@ -488,8 +482,6 @@ function addDefinitionPopup() {
           .then((html) => {
             let cardRoot = InsertElementViaShadowRoot(html, "Scaffoly-Defcard");
             let card = cardRoot.getElementById("Scaffoly-Defcard");
-            // document.body.insertAdjacentHTML("afterend", html);
-            // let card = document.getElementById("Scaffoly-Defcard");
             const oRange = selection.getRangeAt(0);
             const oRect = oRange.getBoundingClientRect();
             console.log(oRect);

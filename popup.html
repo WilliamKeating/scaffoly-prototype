@@ -10,20 +10,35 @@
     <link rel="stylesheet" type="text/css" href="popup.css" />
   </head>
   <body>
-    <!-- <div id="WebsiteNotSupported">
-      <h1 id="title" class="inline ml-3 mt-2">
+    <div id="WebsiteNotSupported" class="m-3" style="display: none">
+      <h1 id="title" class="inline m-0">
         <a
           href="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/popup.html"
         >
-          <img id="" src="images/logo.svg" width="192 px" alt="scaffoly logo" />
+          <img id="" src="images/logo.svg" width="192 px" alt="Scaffoly logo" />
         </a>
       </h1>
       <hr />
-      <img alt="Website favicon" />
-      <h2 class="SiteUrl"></h2>
-      <h2>is not supported at this time</h2>
-      <h3>Please use this websites built in accessibility features for now</h3>
-    </div> -->
+      <img
+        id="noSupportFavicon"
+        alt="Website favicon"
+        src="images/error.svg"
+        class="mt-3 mb-3 mx-auto d-block"
+        style="height: 96px; width: 96px"
+      />
+      <h2
+        id="noSupportHostName"
+        style="text-overflow: ellipsis; overflow: hidden !important"
+        class="text-center mb-0 mt-2 font-italic text-nowrap"
+      >
+        This website
+      </h2>
+      <h2 class="text-center mb-2 mt-0">is not supported at this time</h2>
+      <h6 class="text-center font-weight-light mt-2 mb-2">
+        We are constantly expanding the list of supported sites. But for now
+        please use this websites built in accessibility features.
+      </h6>
+    </div>
     <div id="logIn" style="display: none">
       <div id="logIn-container">
         <img
