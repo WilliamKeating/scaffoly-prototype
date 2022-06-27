@@ -26,31 +26,121 @@
 //   function (details) {
 //     console.log(details);
 //   }
-// );
 
-//Tests to see if current content script is loaded on page
+// );
+try {
+  self.importScripts("firebase.js");
+} catch (e) {}
+
+console.log("hell");
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.status == "inSync") {
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      return chrome.tabs.sendMessage(
-        tabs[0].id,
-        { status: "inSync" },
-        (response) => {
-          console.log(response);
-          try {
-            if (response.code == 200) {
-              chrome.runtime.sendMessage({ inSync: 200 }, function (
-                response
-              ) {});
-            }
-          } catch (error) {
-            chrome.runtime.sendMessage({ inSync: 400 }, function (response) {});
-          }
-        }
-      );
+  if (request.status === "info") {
+    const promise = new Promise(async (resolve) => {
+      const message = await statusInfoHandler();
+      resolve(message);
     });
+
+    promise.then((message) => {
+      sendResponse(message);
+    });
+    return true;
   }
 });
+async function statusInfoHandler() {
+  let message = {
+    inSync: null,
+    user: null,
+    hostName: null,
+    favicon: null,
+  };
+  //Detects internet
+  const online = navigator.onLine;
+  if (!online) {
+    message.error = "NotOnline";
+  }
+  //See if user is logged in
+  try {
+    refreshFirebase();
+    message.user = statusFirebase();
+  } catch (error) {}
+  //content script loaded check
+  try {
+    const syncStatus = await contentScriptLoaded();
+    message.inSync = syncStatus.inSync;
+  } catch (error) {
+    message.error = error.error;
+    message.inSync = error.inSync;
+  }
+  //Check if site is supported
+  try {
+    const supportedStatus = await activeTabSupported();
+    message.hostName = supportedStatus.hostName;
+    message.favicon = supportedStatus.favicon;
+  } catch (error) {
+    message.hostName = error.hostName;
+    message.favicon = error.favicon;
+    message.error = error.error;
+  }
+  return message;
+}
+function contentScriptLoaded() {
+  return new Promise((resolve, reject) => {
+    //Tests to see if current content script is loaded on page
+    try {
+      chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+        if (tabs.length != 0) {
+          chrome.tabs.sendMessage(
+            tabs[0].id,
+            { status: "inSync" },
+            (response) => {
+              try {
+                resolve({ inSync: response.status });
+              } catch (error) {
+                reject({ error: "OutOfSync", inSync: false });
+              }
+            }
+          );
+        } else {
+          reject({ error: "OutOfSync" });
+        }
+      });
+    } catch (error) {
+      console.log(error);
+      reject({ error: "OutOfSync" });
+    }
+  });
+}
+function activeTabSupported() {
+  return new Promise((resolve, reject) => {
+    try {
+      //See if domain is supported
+      chrome.tabs.query({ currentWindow: true, active: true }, function (tabs) {
+        console.log(tabs);
+        if (tabs.length != 0) {
+          const tab = tabs[0];
+          const url = new URL(tab.url);
+          const hostName = url.hostname;
+          const favicon = tab.favIconUrl;
+          fetch("NotSupported.json")
+            .then((response) => response.json())
+            .then((json) => {
+              if (json.hostNames.includes(url.hostname)) {
+                reject({
+                  error: "NotSupported",
+                  hostName: hostName,
+                  favicon: favicon,
+                });
+              } else {
+                resolve({ hostName: hostName, favicon: favicon });
+              }
+            });
+        }
+      });
+    } catch (error) {
+      reject({ error: error, hostName: hostName, favicon: favicon });
+    }
+  });
+}
 chrome.contextMenus.create({
   id: "contextMenu-tts",
   title: "Read text out loud",

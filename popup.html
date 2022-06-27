@@ -36,7 +36,37 @@
       <h2 class="text-center mb-2 mt-0">is not supported at this time</h2>
       <h6 class="text-center font-weight-light mt-2 mb-2">
         We are constantly expanding the list of supported sites. But for now
-        please use this websites built in accessibility features.
+        please use this website's built in accessibility features.
+      </h6>
+    </div>
+    <div id="generalError" class="m-3" style="display: none">
+      <h1 id="title" class="inline m-0">
+        <a
+          href="chrome-extension://ifonfkpiahoafgmfjebocgaadgbjbebc/popup.html"
+        >
+          <img id="" src="images/logo.svg" width="192 px" alt="Scaffoly logo" />
+        </a>
+      </h1>
+      <hr />
+      <img
+        id="errorIcon"
+        alt="Error Icon"
+        src="images/error.svg"
+        class="mt-3 mb-3 mx-auto d-block"
+        style="height: 96px; width: 96px"
+      />
+      <h2 id="errorTitle" class="text-center mb-3 mt-0">
+        There has been an error.
+      </h2>
+      <h6 id="errorDescription" class="text-center font-weight-light mt-0 mb-2">
+        An unknown error has occurred try closing the extension and reloading
+        the page.
+      </h6>
+      <hr />
+      <h6>
+        <a href="mailto:support@scaffoly.com" target="_blank" id="contactButton"
+          >Contact support</a
+        >
       </h6>
     </div>
     <div id="logIn" style="display: none">
@@ -59,7 +89,7 @@
         </h6>
       </div>
     </div>
-    <div id="logedIn" style="display: none">
+    <div id="loggedIn" style="display: none">
       <div class="option" id="header">
         <h1 id="title" class="inline ml-3 mt-2">
           <a

@@ -22,11 +22,6 @@
   margin-bottom: 0px;
 }
 body {
-  background: linear-gradient(
-    0deg,
-    rgba(115, 233, 221, 1) 0%,
-    rgba(139, 133, 255, 1) 100%
-  );
   font-family: "Roboto", sans-serif;
   width: 275px;
 }
@@ -37,8 +32,18 @@ body {
   height: 300px;
   margin-left: auto;
   margin-right: auto;
-  margin-top: 50px;
-  margin-bottom: 50px;
+}
+#logIn {
+  background: linear-gradient(
+    0deg,
+    rgba(115, 233, 221, 1) 0%,
+    rgba(139, 133, 255, 1) 100%
+  );
+  height: 100%;
+  padding-top: 50px;
+  padding-bottom: 50px;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 #logedIn {
   background-color: #fefefa;
