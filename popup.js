@@ -10,6 +10,7 @@ function notSupported(hostName, favicon) {
   showElement("WebsiteNotSupported");
 }
 function handleError(response) {
+  pollForErrorResolve();
   const error = response.error;
   if (error === "NotSupported") {
     notSupported(response.hostName, response.favicon);
@@ -19,7 +20,6 @@ function handleError(response) {
   } else {
     generalError(error);
   }
-  pollForErrorResolve();
 }
 function pollForErrorResolve() {
   //Poll so that page can be updated if error is resolved

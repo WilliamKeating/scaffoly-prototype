@@ -31,8 +31,6 @@
 try {
   self.importScripts("firebase.js");
 } catch (e) {}
-
-console.log("hell");
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
   if (request.status === "info") {
     const promise = new Promise(async (resolve) => {
@@ -41,6 +39,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     });
 
     promise.then((message) => {
+      console.log(message);
       sendResponse(message);
     });
     return true;
@@ -68,6 +67,7 @@ async function statusInfoHandler() {
     const syncStatus = await contentScriptLoaded();
     message.inSync = syncStatus.inSync;
   } catch (error) {
+    console.log(error);
     message.error = error.error;
     message.inSync = error.inSync;
   }
@@ -88,11 +88,13 @@ function contentScriptLoaded() {
     //Tests to see if current content script is loaded on page
     try {
       chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+        console.log(tabs);
         if (tabs.length != 0) {
           chrome.tabs.sendMessage(
             tabs[0].id,
             { status: "inSync" },
             (response) => {
+              console.log(response);
               try {
                 resolve({ inSync: response.status });
               } catch (error) {
