@@ -200,13 +200,29 @@ async function main() {
   function showTemplateContent(id, cloneNode, targetNode, variables) {
     const template = cloneNode.getElementById(id);
     const clone = template.content.cloneNode(true);
+    console.log(variables);
+    console.log(objectContainUndefined(variables));
+    if (variables && objectContainUndefined(variables)) {
+      // If the function is trying to insert a template with variables but the variables are null don't insert anything
+      return false;
+    }
     if (variables) {
+      // Insert variables into the template
       injectViaDataAttributes(clone, variables);
     }
-    if (!targetNode instanceof HTMLElement) {
-      document.getElementById(targetNode);
+    if (!(targetNode instanceof HTMLElement)) {
+      targetNode = cloneNode.getElementById(targetNode);
     }
     targetNode.appendChild(clone);
+  }
+  function objectContainUndefined(obj) {
+    for (var key in obj) {
+      console.log(obj[key]);
+      if (obj[key].includes(undefined)) {
+        return true;
+      }
+    }
+    return false;
   }
   function injectViaDataAttributes(rootNode, variables) {
     const DATA_ATTRIBUTE = "data-scaffoly-part";
@@ -621,11 +637,23 @@ async function main() {
                     definition[0].word;
                   cardRoot.getElementById("Scaffoly-Defcard-word").href =
                     definition[0].sourceUrls[0];
-                  cardRoot.getElementById(
-                    "Scaffoly-Defcard-pronunciation"
-                  ).innerText = definition[0].phonetic;
+                  showTemplateContent(
+                    "Scaffoly-Pronunciation-Template",
+                    cardRoot,
+                    "Scaffoly-Defcard-Header",
+                    { pronunciation: [definition[0].phonetic] }
+                  );
+                  // showTemplateContent(
+                  //   "Scaffoly-partOfSpeech-Template",
+                  //   cardRoot,
+                  //   card,
+                  //   definition[0].partOfSpeech
+                  // );
                   if (definition[0].meanings.length > 1) {
                     if (definition[0].meanings[0].definitions.length >= 3) {
+                      const subDefinition =
+                        definition[0].meanings[0].definitions;
+                      const element = "Scaffoly-Defcard-Definition";
                       // If there are multiple parts of speech but one part of speech has at least 3 definitions (Means you have 3 definitions for one part of speech)
                       cardRoot.getElementById(
                         "Scaffoly-Defcard-Definition"
