@@ -55,12 +55,22 @@ function logIn() {
     sendResponse
   ) {
     if (request.loginDone === "done") {
-      statusInfo();
+      //Dumb hack. makes sure that we don't get out of sync error when we log in. idk why this happens its sending a message to the popup instead of the active tab or something.
+      setTimeout(() => {
+        document
+          .getElementById("Google-login-btn")
+          .removeEventListener("click", logInMessage);
+        statusInfo();
+      }, 500);
     }
   });
-  document.getElementById("Google-login-btn").addEventListener("click", () => {
+  document
+    .getElementById("Google-login-btn")
+    .addEventListener("click", logInMessage);
+  function logInMessage() {
     chrome.runtime.sendMessage({ logIn: "logIn" });
-  });
+    console.log("logIn");
+  }
   showElement("logIn");
 }
 function loggedIn(user) {
@@ -107,7 +117,7 @@ function showElement(id) {
 function main() {
   document.getElementById("logOutbtn").addEventListener("click", function () {
     chrome.runtime.sendMessage({ logOut: "logOut" });
-    window.location.replace("popup.html");
+    statusInfo();
   });
 
   chrome.storage.local.get(["df", "wh", "def"], (result) => {
