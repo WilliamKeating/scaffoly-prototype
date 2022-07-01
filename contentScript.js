@@ -24,30 +24,30 @@ function pollForErrorResolve() {
   }, 3000);
 }
 async function main() {
-  function statusPoll() {
-    new Promise((resolve, reject) => {
-      const statusPoll = setInterval(() => {
-        chrome.runtime.sendMessage({ status: "info" }, (response) => {
-          console.log(response);
-          if (response.error != null || !response.user) {
-            //If the error is resolved run the status handler and stop function
-            console.log("error");
-            resolve(response);
-            clearInterval(statusPoll);
-          }
-        });
-      }, 3000);
-    });
-  }
-  try {
-    const statusError = await statusPoll();
-    console.log(statusError);
-    if (statusError.error != null || !statusError.user) {
-      pollForErrorResolve();
-      return false;
-    }
-  } catch (error) {}
-  statusPoll();
+  // function statusPoll() {
+  //   new Promise((resolve, reject) => {
+  //     const statusPoll = setInterval(() => {
+  //       chrome.runtime.sendMessage({ status: "info" }, (response) => {
+  //         console.log(response);
+  //         if (response.error != null || !response.user) {
+  //           //If the error is resolved run the status handler and stop function
+  //           console.log("error");
+  //           resolve(response);
+  //           clearInterval(statusPoll);
+  //         }
+  //       });
+  //     }, 3000);
+  //   });
+  // }
+  // try {
+  //   const statusError = await statusPoll();
+  //   console.log(statusError);
+  //   if (statusError.error != null || !statusError.user) {
+  //     pollForErrorResolve();
+  //     return false;
+  //   }
+  // } catch (error) {}
+  // statusPoll();
   let STT_BUTTON = null;
   let STT_CLOSE_BUTTON;
   function stt_start() {
