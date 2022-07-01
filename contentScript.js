@@ -218,7 +218,7 @@ async function main() {
   function objectContainUndefined(obj) {
     for (var key in obj) {
       console.log(obj[key]);
-      if (obj[key].includes(undefined)) {
+      if (obj[key].includes(undefined) || obj[key].includes('"undefined"')) {
         return true;
       }
     }
@@ -651,82 +651,118 @@ async function main() {
                   // );
                   if (definition[0].meanings.length > 1) {
                     if (definition[0].meanings[0].definitions.length >= 3) {
-                      const subDefinition =
-                        definition[0].meanings[0].definitions;
+                      const subDefinition = definition[0].meanings[0];
                       const element = "Scaffoly-Defcard-Definition";
                       // If there are multiple parts of speech but one part of speech has at least 3 definitions (Means you have 3 definitions for one part of speech)
-                      cardRoot.getElementById(
-                        "Scaffoly-Defcard-Definition"
-                      ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
+                      showTemplateContent(
+                        "Scaffoly-partOfSpeech-Template",
+                        cardRoot,
+                        element,
+                        { partOfSpeech: [subDefinition.partOfSpeech] }
+                      );
                       i = 0;
                       while (i < 3) {
-                        cardRoot.getElementById(
-                          "Scaffoly-Defcard-Definition"
-                        ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                          <div>
-                            <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                              i + 1
-                            }.</div>
-                            <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                            ${
-                              definition[0].meanings[0].definitions[i]
-                                .definition
-                            }
-                            </div>
-                          </div>
-                          <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                          "${definition[0].meanings[0].definitions[i].example}"
-                          </div>
-                        </div>`;
+                        showTemplateContent(
+                          "Scaffoly-SubDefintion-Template",
+                          cardRoot,
+                          element,
+                          {
+                            definitionNum: [`${i + 1}.`],
+                            definitionMeaning: [
+                              subDefinition.definitions[i].definition,
+                            ],
+                          }
+                        );
+                        const subDefinitionId = (cardRoot.getElementById(
+                          "Scaffoly-Defcard-SubDefinition"
+                        ).id = `Scaffoly-Defcard-SubDefinition-${i}`);
+                        showTemplateContent(
+                          "Scaffoly-DefinitionExample-Template",
+                          cardRoot,
+                          subDefinitionId,
+                          {
+                            example: [
+                              `"${subDefinition.definitions[i].example}"`,
+                            ],
+                          }
+                        );
                         i++;
                       }
                     } else {
                       // If there are multiple parts of speech but one part of speech does not have more than 3 definitions (means that you have defionions for two parts of spech)
+                      const element = "Scaffoly-Defcard-Definition";
                       i = 0;
                       while (i < 2) {
-                        cardRoot.getElementById(
-                          "Scaffoly-Defcard-Definition"
-                        ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[i].partOfSpeech} </div>`;
-                        cardRoot.getElementById(
-                          "Scaffoly-Defcard-Definition"
-                        ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                        <div>
-                          <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                            i + 1
-                          }.</div>
-                          <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                          ${definition[0].meanings[i].definitions[0].definition}
-                          </div>
-                        </div>
-                        <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                        "${definition[0].meanings[i].definitions[0].example}"
-                        </div>
-                      </div>`;
+                        const subDefinition = definition[0].meanings[i];
+                        showTemplateContent(
+                          "Scaffoly-partOfSpeech-Template",
+                          cardRoot,
+                          element,
+                          { partOfSpeech: [subDefinition.partOfSpeech] }
+                        );
+                        showTemplateContent(
+                          "Scaffoly-SubDefintion-Template",
+                          cardRoot,
+                          element,
+                          {
+                            definitionNum: [`${i + 1}.`],
+                            definitionMeaning: [
+                              subDefinition.definitions[0].definition,
+                            ],
+                          }
+                        );
+                        const subDefinitionId = (cardRoot.getElementById(
+                          "Scaffoly-Defcard-SubDefinition"
+                        ).id = `Scaffoly-Defcard-SubDefinition-${i}`);
+                        showTemplateContent(
+                          "Scaffoly-DefinitionExample-Template",
+                          cardRoot,
+                          subDefinitionId,
+                          {
+                            example: [
+                              `"${subDefinition.definitions[0].example}"`,
+                            ],
+                          }
+                        );
                         i++;
                       }
                     }
                   } else {
                     // If there is only one part of speech (means that you will only have definitions for one part of spech[up to 3 definitions])
-                    cardRoot.getElementById(
-                      "Scaffoly-Defcard-Definition"
-                    ).innerHTML += `<div id='Scaffoly-Defcard-partOfSpeech' class='font-11 Tpadding-10 gray'> ${definition[0].meanings[0].partOfSpeech} </div>`;
+                    const subDefinition = definition[0].meanings[0];
+                    const element = "Scaffoly-Defcard-Definition";
+                    showTemplateContent(
+                      "Scaffoly-partOfSpeech-Template",
+                      cardRoot,
+                      element,
+                      { partOfSpeech: [subDefinition.partOfSpeech] }
+                    );
                     i = 0;
                     while (i < 3) {
-                      cardRoot.getElementById(
-                        "Scaffoly-Defcard-Definition"
-                      ).innerHTML += `<div class="Scaffoly-Defcard-Def Tpadding-10 Lpadding-15">
-                        <div>
-                          <div class="Scaffoly-Defcard-Def-num font-11 inline">${
-                            i + 1
-                          }.</div>
-                          <div class="Scaffoly-Defcard-Def-Def font-11 inline">
-                          ${definition[0].meanings[0].definitions[i].definition}
-                          </div>
-                        </div>
-                        <div class="Scaffoly-Defcard-Def-exsample font-11 gray Tpadding-1">
-                        "${definition[0].meanings[0].definitions[i].example}"
-                        </div>
-                      </div>`;
+                      showTemplateContent(
+                        "Scaffoly-SubDefintion-Template",
+                        cardRoot,
+                        element,
+                        {
+                          definitionNum: [`${i + 1}.`],
+                          definitionMeaning: [
+                            subDefinition.definitions[i].definition,
+                          ],
+                        }
+                      );
+                      const subDefinitionId = (cardRoot.getElementById(
+                        "Scaffoly-Defcard-SubDefinition"
+                      ).id = `Scaffoly-Defcard-SubDefinition-${i}`);
+                      showTemplateContent(
+                        "Scaffoly-DefinitionExample-Template",
+                        cardRoot,
+                        subDefinitionId,
+                        {
+                          example: [
+                            `"${subDefinition.definitions[i].example}"`,
+                          ],
+                        }
+                      );
                       i++;
                     }
                   }
